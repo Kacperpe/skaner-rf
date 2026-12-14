@@ -129,6 +129,8 @@ class MainActivity : AppCompatActivity() {
         box.addView(Ui.h2(this, "Ochrona przed inwigilacją"))
         box.addView(Ui.grid(this, listOf(
             Ui.tile(this, "🛡", "Audyt telefonu", "Stalkerware, certyfikaty, uprawnienia") { go(AuditActivity::class.java) },
+            Ui.tile(this, "🎙", "Mikrofon i kamera", "Kto nagrywa, na żywo") { go(MicCamActivity::class.java) },
+            Ui.tile(this, "✅", "Utwardzanie", "Lista kroków przeciw podsłuchowi") { go(HardeningActivity::class.java) },
             Ui.tile(this, "📶", "Fałszywe BTS", "Stacje bazowe, wykrywanie IMSI-catcherów") { go(CellActivity::class.java) },
             Ui.tile(this, "🛰", "GPS", "Satelity, zakłócanie i spoofing") { go(GnssActivity::class.java) },
             Ui.tile(this, "🔊", "Ultradźwięki", "Beacony 18–22 kHz, spektrogram") { go(UltrasoundActivity::class.java) },

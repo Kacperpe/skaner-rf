@@ -59,6 +59,8 @@
         <activity android:name=".MagnetActivity" />
         <activity android:name=".WifiAttackActivity" />
         <activity android:name=".PrivacyActivity" />
+        <activity android:name=".MicCamActivity" />
+        <activity android:name=".HardeningActivity" />
 
         <service
             android:name=".DnsVpnService"
