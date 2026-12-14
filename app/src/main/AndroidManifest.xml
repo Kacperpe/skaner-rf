@@ -58,6 +58,7 @@
         <activity android:name=".NfcActivity" />
         <activity android:name=".MagnetActivity" />
         <activity android:name=".WifiAttackActivity" />
+        <activity android:name=".PrivacyActivity" />
 
         <service
             android:name=".DnsVpnService"

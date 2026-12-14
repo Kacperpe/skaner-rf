@@ -43,7 +43,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnStart: MaterialButton
     private lateinit var chipsBox: LinearLayout
     private lateinit var settingsContent: LinearLayout
-    private val filters = arrayOf("Wszystko", "Wi-Fi", "BLE", "Trackery", "Obserwowane", "Nowe", "ESP32")
+    private val filters = arrayOf("Wszystko", "Wi-Fi", "BLE", "Trackery", "Kamery/IoT", "Obserwowane", "Nowe", "ESP32")
     private var filter = 0
     private var query = ""
     private val intervals = longArrayOf(2000, 5000, 10000, 30000)
@@ -133,6 +133,7 @@ class MainActivity : AppCompatActivity() {
             Ui.tile(this, "🛰", "GPS", "Satelity, zakłócanie i spoofing") { go(GnssActivity::class.java) },
             Ui.tile(this, "🔊", "Ultradźwięki", "Beacony 18–22 kHz, spektrogram") { go(UltrasoundActivity::class.java) },
             Ui.tile(this, "🏨", "Tryb hotelowy", "Ukryte kamery i urządzenia IoT") { go(HotelActivity::class.java) },
+            Ui.tile(this, "🥷", "Prywatność w sieci", "Co zdradza telefon i jak to ukryć") { go(PrivacyActivity::class.java) },
             Ui.tile(this, "🏷", "Trackery", "AirTag, SmartTag, Tile wokół Ciebie") { filter = 3; buildChips(); selectNav(R.id.nav_scan) },
         )))
 
@@ -300,9 +301,10 @@ class MainActivity : AppCompatActivity() {
                 1 -> d.type == "WIFI"
                 2 -> d.type == "BLE"
                 3 -> d.tracker != null
-                4 -> d.match != null
-                5 -> d.isNew
-                6 -> d.source == "ESP32"
+                4 -> Lookup.deviceCategory(d.vendor, d.name) != null
+                5 -> d.match != null
+                6 -> d.isNew
+                7 -> d.source == "ESP32"
                 else -> true
             } && (query.isEmpty() || d.mac.lowercase().contains(query) || d.name.lowercase().contains(query) ||
                 d.vendor.lowercase().contains(query) || d.extra.lowercase().contains(query))
@@ -441,7 +443,11 @@ class DeviceAdapter(private val onClick: (Device) -> Unit) : RecyclerView.Adapte
             d.vendor.isNotBlank() && !d.randomMac -> d.vendor
             else -> "(bez nazwy)"
         }
-        h.icon.text = when (d.type) { "WIFI" -> "📶"; "BLE" -> if (d.tracker != null) "🏷" else "🔵"; "PROBE" -> "📡"; else -> "🔗" }
+        val cat = Lookup.deviceCategory(d.vendor, d.name)
+        h.icon.text = when {
+            cat == "Kamera" -> "📷"; cat == "IoT" -> "💡"
+            d.type == "WIFI" -> "📶"; d.type == "BLE" -> if (d.tracker != null) "🏷" else "🔵"; d.type == "PROBE" -> "📡"; else -> "🔗"
+        }
         val (iconBg, cardBg) = when {
             d.followAlerted -> Ui.BAD to Color.parseColor("#3A1E28")
             d.match != null -> Ui.WARN to Color.parseColor("#3A2E1E")
@@ -460,6 +466,7 @@ class DeviceAdapter(private val onClick: (Device) -> Unit) : RecyclerView.Adapte
         val vend = if (d.randomMac) "losowy MAC" else d.vendor.take(28)
         h.line2.text = "${d.mac}  $vend"
         h.line3.text = (if (d.followAlerted) "⚠ PODĄŻA ZA TOBĄ · " else "") +
+            (if (cat != null) "$cat · " else "") +
             (if (d.match != null) "★ ${d.match} · " else "") + d.extra.ifBlank { "×${d.count} · ${timeFmt.format(Date(d.lastSeen))}" }
         h.root.alpha = if (age > 15) 0.5f else 1f
         h.root.setOnClickListener { onClick(d) }

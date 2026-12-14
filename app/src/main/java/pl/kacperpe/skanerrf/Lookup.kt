@@ -43,6 +43,23 @@ object Lookup {
 
     fun vendor(mac: String): String? = oui[mac.replace(":", "").take(6).uppercase()]
     fun company(id: Int): String? = companies[id]
+
+    private val cameraVendors = listOf("hikvision", "dahua", "hangzhou hikvision", "zhejiang dahua", "uniview", "ezviz", "imou",
+        "reolink", "foscam", "amcrest", "hanwha", "axis comm", "vivotek", "mobotix", "bosch security", "arlo", "wyze", "lorex",
+        "annke", "sricam", "wansview", "swann")
+    private val iotVendors = listOf("espressif", "tuya", "sonos", "shelly", "itead", "sonoff", "broadlink", "lifx", "nanoleaf",
+        "signify", "philips lighting", "ubiquiti", "roborock", "ecovacs", "tp-link", "tplink", "realtek semi", "xiaomi", "imilab",
+        "chuangmi", "ring", "google nest", "nest labs", "amazon tech", "tado", "netatmo", "withings", "govee", "yeelight")
+
+    /** Rozpoznaje kamerę albo urządzenie IoT po producencie (OUI) lub nazwie. */
+    fun deviceCategory(vendor: String, name: String): String? {
+        val t = (vendor + " " + name).lowercase()
+        return when {
+            cameraVendors.any { t.contains(it) } -> "Kamera"
+            iotVendors.any { t.contains(it) } -> "IoT"
+            else -> null
+        }
+    }
     fun ouiCount() = oui.size
     fun companyCount() = companies.size
 
