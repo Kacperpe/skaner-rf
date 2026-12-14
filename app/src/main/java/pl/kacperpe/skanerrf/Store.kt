@@ -3,7 +3,7 @@ package pl.kacperpe.skanerrf
 import java.util.concurrent.ConcurrentHashMap
 
 class Device(
-    val type: String,          // "WIFI" albo "BLE"
+    val type: String,          // "WIFI", "BLE", "PROBE" (ESP32), "CLIENT" (ESP32)
     val mac: String,
 ) {
     val key get() = "$type|$mac"
@@ -13,17 +13,46 @@ class Device(
     var firstSeen: Long = 0
     var lastSeen: Long = 0
     var count: Int = 0
-    var extra: String = ""     // kanał/szyfrowanie albo UUID usług
+    var extra: String = ""
     var companyIds: Set<Int> = emptySet()
     var lat: Double? = null    // pozycja przy najsilniejszym sygnale
     var lon: Double? = null
-    var match: String? = null  // reguła z listy obserwowanych, która pasuje
+    var match: String? = null
+    var source: String = "telefon"
+
+    // Wi-Fi
+    var freq: Int = 0
+    var centerFreq: Int = 0
+    var widthMhz: Int = 20
+    var standard: String = ""
+    var security: String = ""
+    var wps: Boolean = false
+    var capabilities: String = ""
+
+    // BLE
+    var mfgData: Map<Int, ByteArray> = emptyMap()
+    var serviceData: Map<String, ByteArray> = emptyMap()
+    var serviceUuids: List<String> = emptyList()
+    var txPower: Int? = null
+    var tracker: String? = null
+    var followAlerted = false
+
+    // ESP32 probe requesty
+    val probedSsids: MutableSet<String> = mutableSetOf()
+
+    // historia
+    var isNew = false
+    var dirty = true
+    val rssiHistory = ArrayDeque<Pair<Long, Int>>()
+    val positions = ArrayList<Triple<Long, Double, Double>>() // próbki co ≥60 s
 
     val oui: String get() = mac.take(8).uppercase()
+    val vendor: String get() = if (randomMac) "losowy MAC" else (Lookup.vendor(mac) ?: "")
 
-    /** Bit "locally administered" = losowy/prywatny adres, OUI nic nie mówi. */
     val randomMac: Boolean
         get() = mac.length >= 2 && ((mac.substring(0, 2).toIntOrNull(16) ?: 0) and 0x02) != 0
+
+    val channel: Int get() = Lookup.channelOf(freq)
 }
 
 sealed class Rule(val raw: String) {
@@ -33,20 +62,14 @@ sealed class Rule(val raw: String) {
 
     fun matches(d: Device): Boolean = when (this) {
         is MacPrefix -> d.mac.replace(":", "").uppercase().startsWith(prefix)
-        is Keyword -> d.name.lowercase().contains(word)
+        is Keyword -> d.name.lowercase().contains(word) || d.vendor.lowercase().contains(word) ||
+            d.probedSsids.any { it.lowercase().contains(word) }
         is CompanyId -> id in d.companyIds
     }
 
     companion object {
         private val hexPrefix = Regex("^[0-9A-Fa-f]{2}([:-]?[0-9A-Fa-f]{2}){1,5}$")
 
-        /**
-         * Jedna reguła na linię:
-         *  - "AA:BB:CC" albo "mac:AABBCC"  -> początek adresu MAC
-         *  - "cid:0x004C" albo "cid:76"    -> BLE company ID z danych producenta
-         *  - "name:tekst" albo sam tekst   -> fragment nazwy / SSID (bez wielkości liter)
-         *  - linie od "#" to komentarze
-         */
         fun parse(text: String): List<Rule> = text.lines().mapNotNull { line ->
             val l = line.trim()
             when {
@@ -75,14 +98,22 @@ object Store {
     @Volatile var lon: Double? = null
     @Volatile var rules: List<Rule> = emptyList()
 
-    fun upsert(
-        type: String, mac: String, name: String, rssi: Int,
-        extra: String, companyIds: Set<Int> = emptySet(),
-    ) {
+    /** Klucze znane z bazy historii przed tą sesją (do oznaczania "NOWE"). */
+    @Volatile var knownKeys: Set<String> = emptySet()
+
+    /** Wywoływane przy pierwszym wykryciu trackera, który chodzi za użytkownikiem. */
+    @Volatile var onFollowAlert: ((Device) -> Unit)? = null
+
+    const val HISTORY_MS = 5 * 60 * 1000L
+
+    fun observe(type: String, mac: String, rssi: Int, source: String = "telefon", block: (Device) -> Unit = {}): Device {
         val now = System.currentTimeMillis()
-        val d = devices.getOrPut("$type|$mac") { Device(type, mac).also { it.firstSeen = now } }
+        val key = "$type|$mac"
+        val d = devices.getOrPut(key) {
+            Device(type, mac).also { it.firstSeen = now; it.isNew = key !in knownKeys; it.source = source }
+        }
+        var alert = false
         synchronized(d) {
-            if (name.isNotBlank()) d.name = name
             d.rssi = rssi
             if (rssi >= d.bestRssi) {
                 d.bestRssi = rssi
@@ -90,10 +121,23 @@ object Store {
             }
             d.lastSeen = now
             d.count++
-            if (extra.isNotBlank()) d.extra = extra
-            if (companyIds.isNotEmpty()) d.companyIds = d.companyIds + companyIds
+            d.dirty = true
+            d.rssiHistory.addLast(now to rssi)
+            while (d.rssiHistory.isNotEmpty() && now - d.rssiHistory.first().first > HISTORY_MS) d.rssiHistory.removeFirst()
+            val la = lat; val lo = lon
+            if (la != null && lo != null && (d.positions.isEmpty() || now - d.positions.last().first >= 60_000)) {
+                d.positions += Triple(now, la, lo)
+                if (d.positions.size > 500) d.positions.removeAt(0)
+            }
+            block(d)
             d.match = rules.firstOrNull { it.matches(d) }?.raw
+            if (d.tracker != null && !d.followAlerted && Trackers.isFollowing(d)) {
+                d.followAlerted = true
+                alert = true
+            }
         }
+        if (alert) onFollowAlert?.invoke(d)
+        return d
     }
 
     fun rematchAll() {

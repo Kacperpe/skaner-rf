@@ -23,6 +23,13 @@ jobs:
         with:
           gradle-version: 8.14.3
 
+      - name: Download vendor databases (OUI + Bluetooth company IDs)
+        run: |
+          mkdir -p app/src/main/assets
+          curl -fsSL -A "Mozilla/5.0 SkanerRF-build" https://www.wireshark.org/download/automated/data/manuf -o app/src/main/assets/manuf.txt || echo "manuf download failed"
+          curl -fsSL https://raw.githubusercontent.com/NordicSemiconductor/bluetooth-numbers-database/master/v1/company_ids.json -o app/src/main/assets/company_ids.json || echo "company ids download failed"
+          wc -l app/src/main/assets/* || true
+
       - name: Build
         run: gradle assembleDebug --no-daemon
 

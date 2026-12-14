@@ -1,0 +1,34 @@
+name: Build ESP32 firmware
+
+on:
+  push:
+    branches: [main]
+    paths: ["esp32-sniffer/**", ".github/workflows/esp32.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: xiao-esp32s3
+            fqbn: esp32:esp32:XIAO_ESP32S3
+          - name: esp32-devkit
+            fqbn: esp32:esp32:esp32:PartitionScheme=huge_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install ESP32 core
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+      - name: Compile
+        run: arduino-cli compile --fqbn "${{ matrix.fqbn }}" --output-dir out esp32-sniffer
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.name }}
+          path: out/*.bin
