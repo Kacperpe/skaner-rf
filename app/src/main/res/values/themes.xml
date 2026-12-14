@@ -1,4 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.SkanerRF" parent="Theme.Material3.DayNight.NoActionBar" />
+    <color name="bg">#16141C</color>
+    <color name="surface">#211E2B</color>
+    <color name="surface2">#2B2838</color>
+    <color name="accent">#6D4AFF</color>
+    <color name="accent_light">#8A6EFF</color>
+    <color name="text">#FFFFFF</color>
+    <color name="text2">#A7A4B5</color>
+    <color name="ok">#1EA885</color>
+    <color name="warn">#FF9900</color>
+    <color name="bad">#DC3251</color>
+
+    <style name="Theme.SkanerRF" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/text</item>
+        <item name="colorPrimaryContainer">@color/accent</item>
+        <item name="colorOnPrimaryContainer">@color/text</item>
+        <item name="colorSecondary">@color/accent_light</item>
+        <item name="colorSecondaryContainer">#3A2F70</item>
+        <item name="colorOnSecondaryContainer">@color/text</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorSurfaceContainer">@color/surface</item>
+        <item name="colorSurfaceContainerHigh">@color/surface2</item>
+        <item name="colorOnSurface">@color/text</item>
+        <item name="colorOnSurfaceVariant">@color/text2</item>
+        <item name="colorOutline">#3D3A4A</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/text2</item>
+        <item name="materialButtonStyle">@style/Btn</item>
+        <item name="bottomNavigationStyle">@style/BottomNav</item>
+    </style>
+
+    <style name="Btn" parent="Widget.Material3.Button">
+        <item name="cornerRadius">24dp</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+
+    <style name="BtnTonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="cornerRadius">24dp</item>
+    </style>
+
+    <style name="BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="backgroundTint">@color/surface</item>
+        <item name="itemActiveIndicatorStyle">@style/NavIndicator</item>
+    </style>
+
+    <style name="NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">#3A2F70</item>
+    </style>
 </resources>

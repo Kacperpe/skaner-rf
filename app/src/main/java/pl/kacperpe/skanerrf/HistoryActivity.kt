@@ -39,7 +39,7 @@ class HistoryActivity : AppCompatActivity() {
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun afterTextChanged(s: Editable?) { query = s.toString().trim(); load() }
         })
-        val clear = Button(this).apply {
+        val clear = com.google.android.material.button.MaterialButton(this).apply {
             text = "Wyczyść historię"
             setOnClickListener {
                 MaterialAlertDialogBuilder(this@HistoryActivity).setMessage("Usunąć całą historię urządzeń i sesji?")
@@ -52,7 +52,8 @@ class HistoryActivity : AppCompatActivity() {
         col.addView(search)
         col.addView(list, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         col.addView(clear)
-        setContentView(col)
+        col.setPadding(0, 0, 0, 0); col.fitsSystemWindows = false
+        Ui.screen(this, "Historia", scroll = false).addView(col, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT))
     }
 
     override fun onResume() { super.onResume(); load() }

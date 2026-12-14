@@ -30,7 +30,7 @@ class ChannelActivity : AppCompatActivity() {
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, pad) }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         listOf("2,4 GHz", "5 GHz", "6 GHz").forEachIndexed { i, t ->
-            row.addView(Button(this).apply { text = t; setOnClickListener { band = i; render() } },
+            row.addView(com.google.android.material.button.MaterialButton(this).apply { text = t; setOnClickListener { band = i; render() } },
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
         chart = ChannelView(this)
@@ -42,7 +42,9 @@ class ChannelActivity : AppCompatActivity() {
         })
         col.addView(chart, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(320)))
         col.addView(advice)
-        setContentView(ScrollView(this).apply { fitsSystemWindows = true; addView(col) })
+        col.setPadding(0, 0, 0, 0)
+        Ui.screen(this, "Kanały Wi-Fi").addView(col)
+        chart.background = Ui.rounded(Ui.SURFACE, 16, this)
         if (!Store.running) advice.text = "Włącz skanowanie na głównym ekranie."
     }
 

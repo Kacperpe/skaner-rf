@@ -51,11 +51,11 @@ class DetailActivity : AppCompatActivity() {
 
         val pad = dp(12)
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, pad) }
-        big = TextView(this).apply { textSize = 52f; typeface = Typeface.MONOSPACE; gravity = Gravity.CENTER }
+        big = TextView(this).apply { setTextColor(Ui.TEXT); textSize = 52f; typeface = Typeface.MONOSPACE; gravity = Gravity.CENTER }
         sub = TextView(this).apply { textSize = 14f; gravity = Gravity.CENTER }
         graph = RssiGraphView(this)
-        btnSound = Button(this).apply { text = "🔇 Dźwięk namierzania"; setOnClickListener { toggleSound() } }
-        val btnGatt = Button(this).apply { text = "Połącz (GATT) i odczytaj usługi"; setOnClickListener { connectGatt() } }
+        btnSound = com.google.android.material.button.MaterialButton(this).apply { text = "🔇 Dźwięk namierzania"; setOnClickListener { toggleSound() } }
+        val btnGatt = com.google.android.material.button.MaterialButton(this).apply { text = "Połącz (GATT) i odczytaj usługi"; setOnClickListener { connectGatt() } }
         info = TextView(this).apply { textSize = 13f; setTextIsSelectable(true); setPadding(0, pad, 0, 0) }
         gattOut = TextView(this).apply { textSize = 12f; typeface = Typeface.MONOSPACE; setTextIsSelectable(true); setPadding(0, pad, 0, 0) }
 
@@ -66,7 +66,9 @@ class DetailActivity : AppCompatActivity() {
         if (key.startsWith("BLE|")) col.addView(btnGatt)
         col.addView(info)
         col.addView(gattOut)
-        setContentView(ScrollView(this).apply { fitsSystemWindows = true; addView(col) })
+        col.setPadding(0, 0, 0, 0)
+        Ui.screen(this, "Szczegóły").addView(col)
+        graph.background = Ui.rounded(Ui.SURFACE, 16, this)
     }
 
     private val tick = object : Runnable {

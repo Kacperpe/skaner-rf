@@ -2,6 +2,7 @@ package pl.kacperpe.skanerrf
 
 import android.Manifest
 import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -16,14 +17,16 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -35,10 +38,12 @@ class MainActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private val adapter = DeviceAdapter { d -> startActivity(Intent(this, DetailActivity::class.java).putExtra("key", d.key)) }
     private lateinit var status: TextView
-    private lateinit var btnStart: Button
-    private lateinit var btnFilter: Button
-    private lateinit var btnInterval: Button
-    private val filters = arrayOf("Wszystko", "Tylko Wi-Fi", "Tylko BLE", "Trackery", "Obserwowane", "Nowe", "ESP32")
+    private lateinit var heroTitle: TextView
+    private lateinit var heroDot: View
+    private lateinit var btnStart: MaterialButton
+    private lateinit var chipsBox: LinearLayout
+    private lateinit var settingsContent: LinearLayout
+    private val filters = arrayOf("Wszystko", "Wi-Fi", "BLE", "Trackery", "Obserwowane", "Nowe", "ESP32")
     private var filter = 0
     private var query = ""
     private val intervals = longArrayOf(2000, 5000, 10000, 30000)
@@ -61,9 +66,13 @@ class MainActivity : AppCompatActivity() {
         ScanService.createChannels(this)
 
         status = findViewById(R.id.status)
+        heroTitle = findViewById(R.id.heroTitle)
+        heroDot = findViewById(R.id.heroDot)
         btnStart = findViewById(R.id.btnStart)
-        btnFilter = findViewById(R.id.btnFilter)
-        btnInterval = findViewById(R.id.btnInterval)
+        chipsBox = findViewById(R.id.chips)
+        settingsContent = findViewById(R.id.settingsContent)
+        findViewById<View>(R.id.hero).background = Ui.rounded(Ui.SURFACE, 20, this)
+        findViewById<EditText>(R.id.search).background = Ui.rounded(Ui.SURFACE, 22, this)
         findViewById<RecyclerView>(R.id.list).apply {
             layoutManager = LinearLayoutManager(this@MainActivity)
             adapter = this@MainActivity.adapter
@@ -71,61 +80,163 @@ class MainActivity : AppCompatActivity() {
 
         Store.rules = Rule.parse(prefs.getString("watch", DEFAULT_WATCH) ?: "")
         intervalIdx = prefs.getInt("interval", 1).coerceIn(intervals.indices)
-        btnInterval.text = intervalLabel()
 
         btnStart.setOnClickListener { if (Store.running) stopScan() else withPermissions { startScan() } }
-        btnFilter.setOnClickListener {
-            filter = (filter + 1) % filters.size
-            btnFilter.text = filters[filter]
-            render()
-        }
-        btnInterval.setOnClickListener {
-            intervalIdx = (intervalIdx + 1) % intervals.size
-            prefs.edit().putInt("interval", intervalIdx).apply()
-            btnInterval.text = intervalLabel()
-            if (Store.running) toast("Nowy interwał zadziała po ponownym starcie")
-        }
-        findViewById<Button>(R.id.btnWatch).setOnClickListener { editWatchlist() }
-        findViewById<Button>(R.id.btnExport).setOnClickListener { moreMenu() }
-        findViewById<Button>(R.id.btnClear).setOnClickListener {
-            Store.devices.clear(); Store.wifiScansOk = 0; Store.wifiScansRejected = 0; render()
-        }
         findViewById<EditText>(R.id.search).addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun afterTextChanged(s: Editable?) { query = s?.toString()?.trim()?.lowercase() ?: ""; render() }
         })
+
+        buildChips()
+        buildTools()
+        buildSettings()
+
+        val panes = mapOf(R.id.nav_scan to R.id.paneScan, R.id.nav_tools to R.id.paneTools, R.id.nav_settings to R.id.paneSettings)
+        findViewById<BottomNavigationView>(R.id.bottomNav).setOnItemSelectedListener { item ->
+            panes.forEach { (nav, pane) -> findViewById<View>(pane).visibility = if (nav == item.itemId) View.VISIBLE else View.GONE }
+            if (item.itemId == R.id.nav_settings) buildSettings()
+            true
+        }
     }
 
     override fun onResume() { super.onResume(); handler.post(refresh) }
     override fun onPause() { super.onPause(); handler.removeCallbacks(refresh) }
 
-    private fun intervalLabel() = "Wi-Fi co ${intervals[intervalIdx] / 1000} s"
+    // ---------- filtry ----------
 
-    // ---------- menu "Więcej" ----------
+    private fun buildChips() {
+        chipsBox.removeAllViews()
+        filters.forEachIndexed { i, f ->
+            chipsBox.addView(Ui.chip(this, f, if (i == filter) Ui.ACCENT else Ui.SURFACE).apply {
+                textSize = 13f
+                setPadding(dp(14), dp(7), dp(14), dp(7))
+                setOnClickListener { filter = i; buildChips(); render() }
+            })
+        }
+    }
 
-    private fun moreMenu() {
-        val esp = if (Esp32Client.connected) "Rozłącz ESP32 (${Esp32Client.state})" else "Połącz z ESP32"
-        val items = arrayOf(
-            "📊 Analizator kanałów Wi-Fi", "🗺 Mapa urządzeń", "🕘 Historia i sesje",
-            "🌐 Ruch DNS aplikacji (VPN)", "📡 $esp",
-            "💾 Eksport CSV", "💾 Eksport WiGLE (do wigle.net)",
-        )
-        MaterialAlertDialogBuilder(this).setTitle("Więcej").setItems(items) { _, which ->
-            when (which) {
-                0 -> startActivity(Intent(this, ChannelActivity::class.java))
-                1 -> startActivity(Intent(this, MapActivity::class.java))
-                2 -> startActivity(Intent(this, HistoryActivity::class.java))
-                3 -> startActivity(Intent(this, DnsActivity::class.java))
-                4 -> if (Esp32Client.connected) Esp32Client.disconnect() else withPermissions {
-                    Esp32Client.connect(this)
-                    toast("ESP32: ${Esp32Client.state}. Dane pojawią się na liście (filtr ESP32).")
-                    if (!Store.running) toast("Uwaga: włącz też skanowanie (Start), żeby zapisywać historię i GPS.")
-                }
-                5 -> exportCsv()
-                6 -> exportWigle()
+    // ---------- narzędzia ----------
+
+    private fun go(c: Class<*>) = startActivity(Intent(this, c))
+
+    private fun buildTools() {
+        val box = findViewById<LinearLayout>(R.id.toolsContent)
+        box.removeAllViews()
+        box.addView(Ui.h1(this, "Narzędzia"))
+        box.addView(Ui.caption(this, "Analiza otoczenia, sieci i telefonu. Wszystko działa pasywnie albo tylko na Twoim sprzęcie."))
+
+        box.addView(Ui.h2(this, "Ochrona przed inwigilacją"))
+        box.addView(Ui.grid(this, listOf(
+            Ui.tile(this, "🛡", "Audyt telefonu", "Stalkerware, certyfikaty, uprawnienia") { go(AuditActivity::class.java) },
+            Ui.tile(this, "📶", "Fałszywe BTS", "Stacje bazowe, wykrywanie IMSI-catcherów") { go(CellActivity::class.java) },
+            Ui.tile(this, "🛰", "GPS", "Satelity, zakłócanie i spoofing") { go(GnssActivity::class.java) },
+            Ui.tile(this, "🔊", "Ultradźwięki", "Beacony 18–22 kHz, spektrogram") { go(UltrasoundActivity::class.java) },
+            Ui.tile(this, "🏨", "Tryb hotelowy", "Ukryte kamery i urządzenia IoT") { go(HotelActivity::class.java) },
+            Ui.tile(this, "🏷", "Trackery", "AirTag, SmartTag, Tile wokół Ciebie") { filter = 3; buildChips(); selectNav(R.id.nav_scan) },
+        )))
+
+        box.addView(Ui.h2(this, "Sieć"))
+        box.addView(Ui.grid(this, listOf(
+            Ui.tile(this, "🖧", "Skaner LAN", "Urządzenia i porty w Twoim Wi-Fi") { go(LanActivity::class.java) },
+            Ui.tile(this, "📈", "Monitor połączenia", "Ping, straty, evil twin") { go(ConnectionActivity::class.java) },
+            Ui.tile(this, "🔐", "Audyt routera", "Porty, UPnP, WPS, panel admina") { go(RouterActivity::class.java) },
+            Ui.tile(this, "📊", "Kanały Wi-Fi", "Zajętość 2,4/5/6 GHz") { go(ChannelActivity::class.java) },
+            Ui.tile(this, "🌐", "Ruch DNS", "Które apki z czym się łączą") { go(DnsActivity::class.java) },
+            Ui.tile(this, "📡", "ESP32", if (Esp32Client.connected) "Połączony" else "Probe requesty przez sniffer") { toggleEsp() },
+        )))
+
+        box.addView(Ui.h2(this, "Czujniki"))
+        box.addView(Ui.grid(this, listOf(
+            Ui.tile(this, "💳", "NFC", "Odczyt tagów i kart") { go(NfcActivity::class.java) },
+            Ui.tile(this, "🧲", "Magnetometr", "Metal, przewody, magnesy") { go(MagnetActivity::class.java) },
+        )))
+
+        box.addView(Ui.h2(this, "Dane"))
+        box.addView(Ui.grid(this, listOf(
+            Ui.tile(this, "📄", "Raport z sesji", "Oś czasu i alerty w HTML") { makeReport() },
+            Ui.tile(this, "🗺", "Mapa", "Pozycje urządzeń, OpenStreetMap") { go(MapActivity::class.java) },
+            Ui.tile(this, "🕘", "Historia", "Sesje i znane urządzenia") { go(HistoryActivity::class.java) },
+            Ui.tile(this, "💾", "Eksport", "CSV albo WiGLE") { exportMenu() },
+        )))
+    }
+
+    private fun selectNav(id: Int) { findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = id }
+
+    private fun toggleEsp() {
+        if (Esp32Client.connected) { Esp32Client.disconnect(); toast("ESP32 rozłączony"); buildTools(); return }
+        withPermissions {
+            Esp32Client.connect(this)
+            toast("ESP32: ${Esp32Client.state}. Dane zobaczysz w filtrze ESP32.")
+        }
+    }
+
+    private fun exportMenu() {
+        MaterialAlertDialogBuilder(this).setTitle("Eksport")
+            .setItems(arrayOf("CSV (wszystkie dane)", "WiGLE CSV (wigle.net)")) { _, w -> if (w == 0) exportCsv() else exportWigle() }
+            .show()
+    }
+
+    private fun makeReport() {
+        thread {
+            val r = try { Report.save(this) } catch (e: Exception) { null }
+            runOnUiThread {
+                if (r == null) { toast("Nie udało się zapisać raportu"); return@runOnUiThread }
+                toast("Raport zapisany w Pobranych")
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(r, "text/html").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                } catch (_: Exception) { }
             }
-        }.show()
+        }
+    }
+
+    // ---------- ustawienia ----------
+
+    private fun buildSettings() {
+        val box = settingsContent
+        box.removeAllViews()
+        box.addView(Ui.h1(this, "Ustawienia"))
+
+        box.addView(Ui.h2(this, "Skanowanie"))
+        box.addView(Ui.card(this).apply {
+            addView(Ui.body(this@MainActivity, "Skan Wi-Fi co ${intervals[intervalIdx] / 1000} s"))
+            addView(Ui.caption(this@MainActivity, "Krótszy interwał działa tylko z wyłączonym „Ograniczaniem skanowania Wi-Fi” w opcjach programisty."))
+            val row = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(8), 0, 0) }
+            intervals.forEachIndexed { i, v ->
+                row.addView(Ui.chip(this@MainActivity, "${v / 1000} s", if (i == intervalIdx) Ui.ACCENT else Ui.SURFACE2).apply {
+                    textSize = 13f; setPadding(dp(14), dp(7), dp(14), dp(7))
+                    setOnClickListener {
+                        intervalIdx = i; prefs.edit().putInt("interval", i).apply(); buildSettings()
+                        if (Store.running) toast("Zadziała po ponownym starcie skanowania")
+                    }
+                })
+            }
+            addView(row)
+        })
+
+        box.addView(Ui.h2(this, "Lista obserwowanych"))
+        box.addView(Ui.card(this).apply {
+            addView(Ui.body(this@MainActivity, "Reguł: ${Store.rules.size}"))
+            addView(Ui.caption(this@MainActivity, "Prefiks MAC, BLE company ID albo fragment nazwy. Pasujące urządzenia są wyróżnione."))
+            addView(Ui.button(this@MainActivity, "Edytuj listę", false) { editWatchlist() }.apply {
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) }
+            })
+        })
+
+        box.addView(Ui.h2(this, "Dane"))
+        box.addView(Ui.card(this).apply {
+            addView(Ui.body(this@MainActivity, "Bazy producentów: ${Lookup.ouiCount()} OUI, ${Lookup.companyCount()} firm Bluetooth"))
+            addView(Ui.button(this@MainActivity, "Wyczyść bieżącą sesję", false) {
+                Store.devices.clear(); Store.wifiScansOk = 0; Store.wifiScansRejected = 0; render(); toast("Wyczyszczono")
+            }.apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) } })
+        })
+
+        box.addView(Ui.h2(this, "Informacje"))
+        box.addView(Ui.card(this).apply {
+            addView(Ui.caption(this@MainActivity,
+                "Skaner RF jest pasywny: nie wysyła ataków ani nie zakłóca sieci. " +
+                    "Art. 66 ust. 4 pkt 4 Prawa o ruchu drogowym zakazuje wyposażania pojazdu w urządzenia ostrzegające o kontroli – nie używaj apki w ten sposób podczas jazdy."))
+        })
     }
 
     // ---------- uprawnienia i start ----------
@@ -176,7 +287,12 @@ class MainActivity : AppCompatActivity() {
     // ---------- lista ----------
 
     private fun render() {
-        btnStart.text = if (Store.running) "Stop" else "Start"
+        val running = Store.running
+        btnStart.text = if (running) "Zatrzymaj" else "Rozpocznij skanowanie"
+        btnStart.backgroundTintList = android.content.res.ColorStateList.valueOf(if (running) Ui.SURFACE2 else Ui.ACCENT)
+        heroTitle.text = if (running) "Skanowanie aktywne" else "Skanowanie wyłączone"
+        heroDot.background = Ui.rounded(if (running) Ui.OK else Ui.BAD, 5, this)
+
         val all = Store.devices.values.toList()
         val shown = all.filter { d ->
             when (filter) {
@@ -195,16 +311,15 @@ class MainActivity : AppCompatActivity() {
             .thenByDescending { it.rssi })
 
         val total = Store.wifiScansOk + Store.wifiScansRejected
-        val throttleInfo = when {
-            total < 3 -> ""
-            Store.wifiScansRejected == 0 -> " · dławienie Wi-Fi wyłączone ✓"
-            else -> " · odrzucone skany Wi-Fi: ${Store.wifiScansRejected}"
-        }
-        val gps = if (Store.lat != null) " · GPS ✓" else " · brak GPS"
-        val trackers = all.count { it.tracker != null }
-        val esp = if (Esp32Client.connected || Esp32Client.state != "rozłączony") " · ESP32: ${Esp32Client.state} (${Esp32Client.lines})" else ""
-        status.text = "Wi-Fi: ${all.count { it.type == "WIFI" }} · BLE: ${all.count { it.type == "BLE" }} · " +
-            "trackery: $trackers · nowe: ${all.count { it.isNew }} · obserwowane: ${all.count { it.match != null }}$gps$throttleInfo$esp"
+        val parts = mutableListOf(
+            "Wi-Fi ${all.count { it.type == "WIFI" }}", "BLE ${all.count { it.type == "BLE" }}",
+            "trackery ${all.count { it.tracker != null }}", "nowe ${all.count { it.isNew }}",
+        )
+        if (Store.lat != null) parts += "GPS ✓"
+        if (total >= 3 && Store.wifiScansRejected > 0) parts += "odrzucone skany ${Store.wifiScansRejected}"
+        if (Esp32Client.state != "rozłączony") parts += "ESP32: ${Esp32Client.state}"
+        val alerts = all.count { it.followAlerted }
+        status.text = (if (alerts > 0) "⚠ $alerts tracker(y) podąża za Tobą · " else "") + parts.joinToString(" · ")
         adapter.submit(shown)
     }
 
@@ -227,28 +342,13 @@ class MainActivity : AppCompatActivity() {
                 prefs.edit().putString("watch", t).apply()
                 Store.rules = Rule.parse(t)
                 Store.rematchAll()
-                render()
+                render(); buildSettings()
             }
             .setNegativeButton("Anuluj", null)
             .show()
     }
 
     // ---------- eksport ----------
-
-    private fun saveDownload(name: String, mime: String, data: ByteArray) {
-        try {
-            val cv = ContentValues().apply {
-                put(MediaStore.Downloads.DISPLAY_NAME, name)
-                put(MediaStore.Downloads.MIME_TYPE, mime)
-            }
-            val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv)
-                ?: throw IllegalStateException("insert null")
-            contentResolver.openOutputStream(uri)!!.use { it.write(data) }
-            toast("Zapisano w Pobranych: $name")
-        } catch (e: Exception) {
-            toast("Błąd zapisu: ${e.message}")
-        }
-    }
 
     private fun stamp() = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
     private fun q(s: String) = "\"" + s.replace("\"", "\"\"") + "\""
@@ -264,10 +364,9 @@ class MainActivity : AppCompatActivity() {
                 d.isNew.toString(), q(d.extra), q(d.match ?: ""),
             ).joinToString(",")).append('\n')
         }
-        saveDownload("skaner_${stamp()}.csv", "text/csv", sb.toString().toByteArray())
+        Downloads.save(this, "skaner_${stamp()}.csv", "text/csv", sb.toString().toByteArray())?.let { toast("Zapisano w Pobranych") }
     }
 
-    /** Format WiGLE CSV 1.4 – do wgrania na wigle.net albo otwarcia w innych narzędziach. */
     private fun exportWigle() {
         val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
         val sb = StringBuilder()
@@ -284,7 +383,7 @@ class MainActivity : AppCompatActivity() {
             n++
         }
         if (n == 0) { toast("Brak urządzeń z pozycją GPS – włącz lokalizację i poskanuj chwilę"); return }
-        saveDownload("wigle_${stamp()}.csv", "text/csv", sb.toString().toByteArray())
+        Downloads.save(this, "wigle_${stamp()}.csv", "text/csv", sb.toString().toByteArray())?.let { toast("Zapisano w Pobranych") }
     }
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
@@ -299,6 +398,18 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
+object Downloads {
+    fun save(ctx: Context, name: String, mime: String, data: ByteArray): android.net.Uri? = try {
+        val cv = ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, name)
+            put(MediaStore.Downloads.MIME_TYPE, mime)
+        }
+        val uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv)!!
+        ctx.contentResolver.openOutputStream(uri)!!.use { it.write(data) }
+        uri
+    } catch (e: Exception) { null }
+}
+
 class DeviceAdapter(private val onClick: (Device) -> Unit) : RecyclerView.Adapter<DeviceAdapter.VH>() {
     private var items: List<Device> = emptyList()
     private val timeFmt = SimpleDateFormat("HH:mm:ss", Locale.US)
@@ -307,6 +418,7 @@ class DeviceAdapter(private val onClick: (Device) -> Unit) : RecyclerView.Adapte
 
     class VH(v: View) : RecyclerView.ViewHolder(v) {
         val root: View = v.findViewById(R.id.root)
+        val icon: TextView = v.findViewById(R.id.icon)
         val title: TextView = v.findViewById(R.id.title)
         val rssi: TextView = v.findViewById(R.id.rssi)
         val line2: TextView = v.findViewById(R.id.line2)
@@ -320,6 +432,7 @@ class DeviceAdapter(private val onClick: (Device) -> Unit) : RecyclerView.Adapte
 
     override fun onBindViewHolder(h: VH, pos: Int) {
         val d = items[pos]
+        val ctx = h.root.context
         val age = (System.currentTimeMillis() - d.lastSeen) / 1000
         val label = when {
             d.name.isNotBlank() -> d.name
@@ -327,21 +440,27 @@ class DeviceAdapter(private val onClick: (Device) -> Unit) : RecyclerView.Adapte
             d.vendor.isNotBlank() && !d.randomMac -> d.vendor
             else -> "(bez nazwy)"
         }
-        val icon = when (d.type) { "WIFI" -> "📶"; "BLE" -> if (d.tracker != null) "🏷" else "🔵"; "PROBE" -> "📡"; else -> "🔗" }
-        h.title.text = (if (d.isNew) "🆕 " else "") + "$icon $label"
+        h.icon.text = when (d.type) { "WIFI" -> "📶"; "BLE" -> if (d.tracker != null) "🏷" else "🔵"; "PROBE" -> "📡"; else -> "🔗" }
+        val (iconBg, cardBg) = when {
+            d.followAlerted -> Ui.BAD to Color.parseColor("#3A1E28")
+            d.match != null -> Ui.WARN to Color.parseColor("#3A2E1E")
+            d.tracker != null -> Ui.ACCENT to Color.parseColor("#2A2342")
+            else -> Ui.ACCENT_SOFT to Ui.SURFACE
+        }
+        h.icon.background = Ui.rounded(iconBg, 12, ctx)
+        h.root.background = Ui.rounded(cardBg, 16, ctx)
+        h.title.text = (if (d.isNew) "🆕 " else "") + label
         h.rssi.text = "${d.rssi} dBm"
-        val vend = if (d.randomMac) "losowy MAC" else d.vendor.take(28)
-        h.line2.text = "${d.mac}  ${vend}  ×${d.count}  ${timeFmt.format(Date(d.lastSeen))}"
-        h.line3.text = (if (d.followAlerted) "⚠ PODĄŻA ZA TOBĄ · " else "") +
-            (if (d.match != null) "★ ${d.match}  ·  " else "") + d.extra
-        h.root.setBackgroundColor(when {
-            d.followAlerted -> Color.argb(90, 244, 67, 54)
-            d.match != null -> Color.argb(70, 255, 170, 0)
-            d.tracker != null -> Color.argb(50, 156, 39, 176)
-            age > 15 -> Color.argb(25, 128, 128, 128)
-            else -> Color.TRANSPARENT
+        h.rssi.setTextColor(when {
+            d.rssi >= -60 -> Ui.OK
+            d.rssi >= -80 -> Ui.WARN
+            else -> Ui.TEXT2
         })
-        h.root.alpha = if (age > 15) 0.55f else 1f
+        val vend = if (d.randomMac) "losowy MAC" else d.vendor.take(28)
+        h.line2.text = "${d.mac}  $vend"
+        h.line3.text = (if (d.followAlerted) "⚠ PODĄŻA ZA TOBĄ · " else "") +
+            (if (d.match != null) "★ ${d.match} · " else "") + d.extra.ifBlank { "×${d.count} · ${timeFmt.format(Date(d.lastSeen))}" }
+        h.root.alpha = if (age > 15) 0.5f else 1f
         h.root.setOnClickListener { onClick(d) }
     }
 }

@@ -11,6 +11,10 @@
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.NFC" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
@@ -18,11 +22,15 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <application
         android:allowBackup="false"
+        android:usesCleartextTraffic="true"
         android:label="Skaner RF"
-        android:icon="@android:drawable/ic_menu_compass"
+        android:icon="@mipmap/ic_launcher"
         android:theme="@style/Theme.SkanerRF">
 
         <activity
@@ -39,6 +47,16 @@
         <activity android:name=".HistoryActivity" android:label="Historia" />
         <activity android:name=".MapActivity" android:label="Mapa" />
         <activity android:name=".DnsActivity" android:label="Ruch DNS" />
+        <activity android:name=".AuditActivity" />
+        <activity android:name=".CellActivity" />
+        <activity android:name=".GnssActivity" />
+        <activity android:name=".UltrasoundActivity" />
+        <activity android:name=".HotelActivity" />
+        <activity android:name=".LanActivity" />
+        <activity android:name=".ConnectionActivity" />
+        <activity android:name=".RouterActivity" />
+        <activity android:name=".NfcActivity" />
+        <activity android:name=".MagnetActivity" />
 
         <service
             android:name=".DnsVpnService"

@@ -116,8 +116,9 @@ class TwoLineAdapter(private val onClick: ((Int) -> Unit)? = null) : RecyclerVie
         h.rssi.text = ""
         h.line2.visibility = View.GONE
         h.line3.text = it.sub
-        h.line3.maxLines = 4
-        h.root.setBackgroundColor(if (it.highlight) Color.argb(70, 255, 170, 0) else Color.TRANSPARENT)
+        h.line3.maxLines = 14
+        h.root.findViewById<View>(R.id.icon).visibility = View.GONE
+        h.root.background = Ui.rounded(if (it.highlight) Color.parseColor("#3A2E1E") else Ui.SURFACE, 16, h.root.context)
         h.root.setOnClickListener { onClick?.invoke(h.bindingAdapterPosition) }
     }
 }

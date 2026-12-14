@@ -32,7 +32,7 @@ class MapActivity : AppCompatActivity() {
 
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; fitsSystemWindows = true }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val btnMode = Button(this).apply { text = "Bieżąca sesja" }
+        val btnMode = com.google.android.material.button.MaterialButton(this).apply { text = "Bieżąca sesja" }
         btnMode.setOnClickListener {
             mode = 1 - mode
             btnMode.text = if (mode == 0) "Bieżąca sesja" else "Cała historia"
@@ -52,7 +52,8 @@ class MapActivity : AppCompatActivity() {
             text = "🟢 Wi-Fi  🔵 BLE  🟣 tracker  🟠 obserwowane  ⚫ Ty · pozycja = miejsce najsilniejszego sygnału · © OpenStreetMap"
             textSize = 11f; setPadding(dp(8), dp(4), dp(8), dp(4))
         })
-        setContentView(col)
+        col.fitsSystemWindows = false
+        Ui.screen(this, "Mapa", scroll = false).addView(col, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT))
         load()
     }
 

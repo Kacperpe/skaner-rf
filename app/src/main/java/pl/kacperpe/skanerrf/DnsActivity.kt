@@ -38,12 +38,12 @@ class DnsActivity : AppCompatActivity() {
         val pad = dp(8)
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, pad); fitsSystemWindows = true }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        btn = Button(this).apply { setOnClickListener { toggle() } }
-        btnGroup = Button(this).apply { text = "Wg aplikacji"; setOnClickListener { grouped = !grouped; text = if (grouped) "Lista zapytań" else "Wg aplikacji"; render() } }
+        btn = com.google.android.material.button.MaterialButton(this).apply { setOnClickListener { toggle() } }
+        btnGroup = com.google.android.material.button.MaterialButton(this).apply { text = "Wg aplikacji"; setOnClickListener { grouped = !grouped; text = if (grouped) "Lista zapytań" else "Wg aplikacji"; render() } }
         row.addView(btn)
         row.addView(btnGroup)
-        row.addView(Button(this).apply { text = "Eksport PCAP"; setOnClickListener { exportPcap() } })
-        row.addView(Button(this).apply { text = "Wyczyść"; setOnClickListener { DnsLog.clear(); render() } })
+        row.addView(com.google.android.material.button.MaterialButton(this).apply { text = "Eksport PCAP"; setOnClickListener { exportPcap() } })
+        row.addView(com.google.android.material.button.MaterialButton(this).apply { text = "Wyczyść"; setOnClickListener { DnsLog.clear(); render() } })
         status = TextView(this).apply { textSize = 12f }
         val search = EditText(this).apply { hint = "Filtr (domena, aplikacja)"; isSingleLine = true; textSize = 14f }
         search.addTextChangedListener(object : TextWatcher {
@@ -61,7 +61,8 @@ class DnsActivity : AppCompatActivity() {
         col.addView(search)
         col.addView(RecyclerView(this).apply { layoutManager = LinearLayoutManager(this@DnsActivity); adapter = this@DnsActivity.adapter },
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-        setContentView(col)
+        col.setPadding(0, 0, 0, 0); col.fitsSystemWindows = false
+        Ui.screen(this, "Ruch DNS aplikacji", scroll = false).addView(col, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT))
     }
 
     private val tick = object : Runnable { override fun run() { render(); handler.postDelayed(this, 1500) } }
