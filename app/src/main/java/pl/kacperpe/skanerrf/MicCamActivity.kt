@@ -28,7 +28,6 @@ class MicCamActivity : AppCompatActivity() {
     private data class Ev(val time: Long, val text: String, val level: Ui.Level)
     private val log = ArrayList<Ev>()
     private val camerasInUse = HashSet<String>()
-    @Volatile private var camPackage: String? = null
 
     private fun addLog(level: Ui.Level, text: String) {
         if (log.lastOrNull()?.text == text) return
@@ -42,7 +41,7 @@ class MicCamActivity : AppCompatActivity() {
             "Jeśli zapala się, gdy nic sam nie robisz, to sygnał ostrzegawczy. Nie podsłuchuje – tylko wykrywa użycie.")
         micCard = Ui.card(this); box.addView(Ui.h2(this, "Mikrofon")); box.addView(micCard)
         camCard = Ui.card(this); box.addView(Ui.h2(this, "Kamera")); box.addView(camCard)
-        box.addView(Ui.caption(this, "Android ${if (Build.VERSION.SDK_INT >= 34) "pokazuje nazwę aplikacji używającej kamery" else "na tej wersji nie podaje nazwy aplikacji – zobaczysz sam fakt użycia"}."))
+        box.addView(Ui.caption(this, "Android nie podaje nazwy aplikacji używającej kamery – zobaczysz sam fakt użycia. Sprawdź wtedy, co masz otwarte, i wskaźnik prywatności przy zegarze."))
         box.addView(Ui.h2(this, "Historia"))
         logCard = Ui.card(this); box.addView(logCard)
         am = getSystemService(AudioManager::class.java)
@@ -58,9 +57,6 @@ class MicCamActivity : AppCompatActivity() {
     private val camCb = object : CameraManager.AvailabilityCallback() {
         override fun onCameraAvailable(cameraId: String) { camerasInUse.remove(cameraId); runOnUiThread { renderCam() } }
         override fun onCameraUnavailable(cameraId: String) { camerasInUse.add(cameraId); runOnUiThread { renderCam() } }
-        // Android 14+: nazwa aplikacji (na starszych te metody po prostu nie są wywoływane)
-        override fun onCameraOpened(cameraId: String, packageId: String) { camPackage = packageId; camerasInUse.add(cameraId); runOnUiThread { renderCam() } }
-        override fun onCameraClosed(cameraId: String) { camPackage = null; camerasInUse.remove(cameraId); runOnUiThread { renderCam() } }
     }
 
     override fun onResume() {
@@ -106,8 +102,8 @@ class MicCamActivity : AppCompatActivity() {
             camCard.addView(Ui.check(this, Ui.Level.OK, "Kamera nieużywana", "Żaden aparat nie jest teraz otwarty."))
         } else {
             camCard.addView(Ui.check(this, Ui.Level.BAD, "Kamera W UŻYCIU",
-                "Aparat(y): ${camerasInUse.joinToString(", ")}" + (camPackage?.let { "\nAplikacja: $it" } ?: "")))
-            addLog(Ui.Level.WARN, "Kamera w użyciu" + (camPackage?.let { " – $it" } ?: ""))
+                "Aparat(y) w użyciu: ${camerasInUse.joinToString(", ")}"))
+            addLog(Ui.Level.WARN, "Kamera w użyciu (aparat ${camerasInUse.joinToString(", ")})")
             renderLog()
         }
     }
