@@ -7,9 +7,18 @@
 
 #include <WiFi.h>
 #include "esp_wifi.h"
-#include <BLEDevice.h>
-#include <BLEServer.h>
-#include <BLE2902.h>
+
+// Rdzeń ESP32 4.x ma nowe API BLE (BLEStream = gotowy Nordic UART), 3.x – stare BLEDevice.
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 4
+  #define NEW_BLE 1
+  #include <BLE.h>
+  static BLEStream bleStream;
+#else
+  #define NEW_BLE 0
+  #include <BLEDevice.h>
+  #include <BLEServer.h>
+  #include <BLE2902.h>
+#endif
 
 #define DEVICE_NAME "SkanerRF-ESP32"
 #define NUS_SERVICE "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
@@ -28,8 +37,10 @@ struct Item {
 };
 
 static QueueHandle_t queue;
+#if !NEW_BLE
 static BLECharacteristic* txChar = nullptr;
 static volatile bool bleConnected = false;
+#endif
 static uint8_t channel = 1;
 static uint32_t lastHop = 0;
 static uint32_t sentCount = 0;
@@ -103,6 +114,14 @@ static void sniffer(void* buf, wifi_promiscuous_pkt_type_t type) {
   xQueueSend(queue, &it, 0);
 }
 
+#if NEW_BLE
+static void setupBle() {
+  bleStream.begin(DEVICE_NAME);
+  BLE.setMTU(247);
+}
+static bool bleReady() { return bleStream.isConnected(); }
+static void bleSend(const char* line, int n) { bleStream.write((const uint8_t*)line, n); }
+#else
 class ServerCb : public BLEServerCallbacks {
   void onConnect(BLEServer*) override { bleConnected = true; }
   void onDisconnect(BLEServer*) override {
@@ -111,10 +130,7 @@ class ServerCb : public BLEServerCallbacks {
   }
 };
 
-void setup() {
-  Serial.begin(115200);
-  queue = xQueueCreate(128, sizeof(Item));
-
+static void setupBle() {
   BLEDevice::init(DEVICE_NAME);
   BLEDevice::setMTU(247);
   BLEServer* server = BLEDevice::createServer();
@@ -134,6 +150,18 @@ void setup() {
   scanResp.setCompleteServices(BLEUUID(NUS_SERVICE));
   adv->setScanResponseData(scanResp);
   BLEDevice::startAdvertising();
+}
+static bool bleReady() { return bleConnected && txChar; }
+static void bleSend(const char* line, int n) {
+  txChar->setValue((uint8_t*)line, n);
+  txChar->notify();
+}
+#endif
+
+void setup() {
+  Serial.begin(115200);
+  queue = xQueueCreate(128, sizeof(Item));
+  setupBle();
 
   WiFi.mode(WIFI_STA);
   WiFi.disconnect();
@@ -166,9 +194,8 @@ void loop() {
     if (n <= 0) continue;
     if (n > (int)sizeof(line) - 1) n = sizeof(line) - 1;
     if (Serial) Serial.write((const uint8_t*)line, n);
-    if (bleConnected && txChar) {
-      txChar->setValue((uint8_t*)line, n);
-      txChar->notify();
+    if (bleReady()) {
+      bleSend(line, n);
       sentCount++;
       delay(3);
     }
