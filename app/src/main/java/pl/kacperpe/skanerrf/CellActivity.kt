@@ -34,6 +34,8 @@ object CellMonitor {
     val history = HashMap<String, Seen>()
     val alerts = ArrayList<Alert>()
     val areaChanges = ArrayDeque<Long>()
+    val cidLac = HashMap<Long, Int>()      // ta sama komórka powinna mieć stały obszar (LAC/TAC)
+    var noNeighCount = 0
     var lastServing: Cell? = null
     var current: List<Cell> = emptyList()
 
@@ -76,6 +78,22 @@ object CellMonitor {
             if (areaChanges.size >= 4) alert(Ui.Level.WARN, "Częste zmiany obszaru (LAC/TAC): ${areaChanges.size} w 5 min – nietypowe, jeśli stoisz w miejscu.")
         }
         if (serving.id == 0L || serving.id == Int.MAX_VALUE.toLong()) alert(Ui.Level.INFO, "Stacja bez identyfikatora – część telefonów tak raportuje 5G NSA.")
+
+        // AIMSICD: ta sama komórka (Cell ID) nie powinna zmieniać obszaru (LAC/TAC)
+        if (serving.id > 0) {
+            val prevArea = cidLac[serving.id]
+            if (prevArea != null && prevArea != serving.area)
+                alert(Ui.Level.WARN, "Komórka ID ${serving.id} raportuje inny obszar (LAC/TAC $prevArea → ${serving.area}) – niespójność typowa dla podrobionej stacji.")
+            cidLac[serving.id] = serving.area
+        }
+        // SnoopSnitch/AIMSICD: brak sąsiednich stacji mimo dobrego sygnału (IMSI-catcher ukrywa listę sąsiadów, żeby Cię zatrzymać)
+        val neighbors = cells.count { !it.registered }
+        if (neighbors == 0 && serving.dbm > -95) {
+            noNeighCount++
+            if (noNeighCount == 5) alert(Ui.Level.WARN, "Brak sąsiednich stacji mimo sygnału ${serving.dbm} dBm od dłuższej chwili – fałszywe stacje często ukrywają sąsiadów.")
+        } else noNeighCount = 0
+        // brak szyfrowania na 2G to klasyczny objaw, ale Android nie udostępnia tej informacji bez roota
+
         lastServing = serving
     }
 }

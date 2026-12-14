@@ -55,6 +55,9 @@ th{color:#A7A4B5;font-weight:600}.bad{color:#DC3251}.warn{color:#FF9900}.ok{colo
         GnssLog.alerts.forEach { alerts += A(it.time, lvl(it.level), "GPS", it.text) }
         UltraLog.detections.forEach { alerts += A(it.time, "warn", "Ultradźwięki", it.text) }
         ConnLog.events.filter { it.level != Ui.Level.INFO }.forEach { alerts += A(it.time, lvl(it.level), "Połączenie", it.text) }
+        DeauthLog.recent(3_600_000).groupBy { it.src }.forEach { (src, evs) ->
+            if (evs.size >= 5) alerts += A(evs.last().time, "bad", "Atak Wi-Fi", "Deauth/disassoc z $src – ${evs.size} ramek")
+        }
         sb.append("<h2>Alerty (${alerts.size})</h2><div class='card'>")
         if (alerts.isEmpty()) sb.append("<span class='ok'>Brak alertów w tej sesji.</span>")
         else {

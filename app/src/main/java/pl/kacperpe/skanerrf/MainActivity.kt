@@ -140,6 +140,7 @@ class MainActivity : AppCompatActivity() {
         box.addView(Ui.grid(this, listOf(
             Ui.tile(this, "🖧", "Skaner LAN", "Urządzenia i porty w Twoim Wi-Fi") { go(LanActivity::class.java) },
             Ui.tile(this, "📈", "Monitor połączenia", "Ping, straty, evil twin") { go(ConnectionActivity::class.java) },
+            Ui.tile(this, "💥", "Ataki Wi-Fi", "Deauth, beacon flood, KARMA") { go(WifiAttackActivity::class.java) },
             Ui.tile(this, "🔐", "Audyt routera", "Porty, UPnP, WPS, panel admina") { go(RouterActivity::class.java) },
             Ui.tile(this, "📊", "Kanały Wi-Fi", "Zajętość 2,4/5/6 GHz") { go(ChannelActivity::class.java) },
             Ui.tile(this, "🌐", "Ruch DNS", "Które apki z czym się łączą") { go(DnsActivity::class.java) },

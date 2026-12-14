@@ -102,6 +102,13 @@ static void sniffer(void* buf, wifi_promiscuous_pkt_type_t type) {
       it.type = 'P';
       memcpy(it.mac, p + 10, 6);
       parseSsid(p + 24, len - 24, it.arg, sizeof(it.arg));
+    } else if (sub == 12 || sub == 10) {      // deauth / disassociation = atak albo rozłączenie
+      it.type = 'X';
+      memcpy(it.mac, p + 10, 6);              // nadawca (AP albo podrobiony)
+      uint16_t reason = (len >= 26) ? (p[24] | (p[25] << 8)) : 0;
+      // reason / odbiorca / podtyp (D=deauth, A=disassoc)
+      snprintf(it.arg, sizeof(it.arg), "%u/%02X%02X%02X%02X%02X%02X/%c",
+               reason, p[4], p[5], p[6], p[7], p[8], p[9], sub == 12 ? 'D' : 'A');
     } else return;
   } else if (type == WIFI_PKT_DATA && ftype == 2) {
     bool toDS = p[1] & 0x01, fromDS = p[1] & 0x02;
@@ -186,7 +193,7 @@ void loop() {
   Item it;
   int budget = 20;  // nie blokuj skakania po kanałach
   while (budget-- > 0 && xQueueReceive(queue, &it, 0) == pdTRUE) {
-    if (!shouldSend(it)) continue;
+    if (it.type != 'X' && !shouldSend(it)) continue;  // ramki deauth puszczamy zawsze
     char line[96];
     int n = snprintf(line, sizeof(line), "%c,%02X:%02X:%02X:%02X:%02X:%02X,%d,%u,%s\n",
                      it.type, it.mac[0], it.mac[1], it.mac[2], it.mac[3], it.mac[4], it.mac[5],

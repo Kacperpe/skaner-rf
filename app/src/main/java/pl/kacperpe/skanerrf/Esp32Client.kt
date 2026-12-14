@@ -161,6 +161,14 @@ object Esp32Client {
                 d.name = "klient " + (ap?.ifBlank { null } ?: arg)
                 d.extra = "połączony z $arg · kan. $ch"
             }
+            "X" -> {
+                // reason/odbiorca/podtyp
+                val f = arg.split('/')
+                val reason = f.getOrNull(0)?.toIntOrNull() ?: 0
+                val dst = f.getOrNull(1) ?: ""
+                val sub = f.getOrNull(2) ?: "D"
+                DeauthLog.add(mac, dst, rssi, ch, reason, if (sub == "A") "disassoc" else "deauth", "ESP32")
+            }
         }
     }
 }

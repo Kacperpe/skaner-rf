@@ -31,7 +31,24 @@ class DnsActivity : AppCompatActivity() {
     private val adapter = TwoLineAdapter()
     private var query = ""
     private var grouped = false
+    private var onlyTrackers = false
     private val fmt = SimpleDateFormat("HH:mm:ss", Locale.US)
+
+    // skrócona lista znanych domen reklamowych/śledzących (sufiksy)
+    private val trackerSuffixes = listOf(
+        "doubleclick.net", "googlesyndication.com", "google-analytics.com", "googleadservices.com", "googletagmanager.com",
+        "adservice.google.com", "analytics.google.com", "app-measurement.com", "crashlytics.com", "firebase",
+        "graph.facebook.com", "facebook.com/tr", "connect.facebook.net", "fbcdn.net", "an.facebook.com",
+        "ads.", "adsystem.", "adnxs.com", "rubiconproject.com", "pubmatic.com", "criteo.", "taboola.com", "outbrain.com",
+        "scorecardresearch.com", "amplitude.com", "mixpanel.com", "segment.io", "branch.io", "adjust.com", "appsflyer.com",
+        "sentry.io", "bugsnag.com", "flurry.com", "unity3d.com/ads", "applovin.com", "mopub.com", "inmobi.com", "chartboost.com",
+        "yandex.ru/clck", "mc.yandex", "tiktok.com/business", "analytics.tiktok", "bytedance", "umeng.com",
+    )
+
+    private fun isTracker(domain: String): Boolean {
+        val d = domain.lowercase()
+        return trackerSuffixes.any { d == it || d.endsWith(".$it") || d.contains(it) }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,6 +59,10 @@ class DnsActivity : AppCompatActivity() {
         btnGroup = com.google.android.material.button.MaterialButton(this).apply { text = "Wg aplikacji"; setOnClickListener { grouped = !grouped; text = if (grouped) "Lista zapytań" else "Wg aplikacji"; render() } }
         row.addView(btn)
         row.addView(btnGroup)
+        row.addView(com.google.android.material.button.MaterialButton(this).apply {
+            text = "Tylko śledzące"; isAllCaps = false
+            setOnClickListener { onlyTrackers = !onlyTrackers; text = if (onlyTrackers) "Wszystkie" else "Tylko śledzące"; render() }
+        })
         row.addView(com.google.android.material.button.MaterialButton(this).apply { text = "Eksport PCAP"; setOnClickListener { exportPcap() } })
         row.addView(com.google.android.material.button.MaterialButton(this).apply { text = "Wyczyść"; setOnClickListener { DnsLog.clear(); render() } })
         status = TextView(this).apply { textSize = 12f }
@@ -92,18 +113,25 @@ class DnsActivity : AppCompatActivity() {
     private fun render() {
         btn.text = if (DnsLog.running) "Stop VPN" else "Start VPN"
         val all = DnsLog.entries.toList()
-        val f = all.filter { query.isEmpty() || it.domain.lowercase().contains(query) || it.app.lowercase().contains(query) }
-        status.text = "Zapytań: ${all.size} · aplikacji: ${all.map { it.app }.distinct().size} · domen: ${all.map { it.domain }.distinct().size}"
+        val trackerCount = all.count { isTracker(it.domain) }
+        val f = all.filter {
+            (query.isEmpty() || it.domain.lowercase().contains(query) || it.app.lowercase().contains(query)) &&
+                (!onlyTrackers || isTracker(it.domain))
+        }
+        status.text = "Zapytań: ${all.size} · aplikacji: ${all.map { it.app }.distinct().size} · domen: ${all.map { it.domain }.distinct().size} · śledzących: $trackerCount"
         adapter.items = if (grouped) {
             f.groupBy { it.app }.entries.sortedByDescending { it.value.size }.map { (app, list) ->
                 val doms = list.groupingBy { it.domain }.eachCount().entries.sortedByDescending { it.value }
-                TwoLineAdapter.Item("$app  (${list.size})", doms.take(12).joinToString("\n") { "${it.value}× ${it.key}" } +
-                    if (doms.size > 12) "\n… +${doms.size - 12} domen" else "")
+                val trk = list.count { isTracker(it.domain) }
+                TwoLineAdapter.Item("$app  (${list.size})" + if (trk > 0) "  · $trk śledzących" else "",
+                    doms.take(12).joinToString("\n") { (if (isTracker(it.key)) "⚠ " else "") + "${it.value}× ${it.key}" } +
+                        if (doms.size > 12) "\n… +${doms.size - 12} domen" else "", highlight = trk > 0)
             }
         } else {
             f.asReversed().take(500).map {
                 val ans = if (it.rcode == 3) "NXDOMAIN" else if (it.rcode < 0) "brak odpowiedzi" else it.answers.take(4).joinToString(", ")
-                TwoLineAdapter.Item(it.domain, "${fmt.format(Date(it.time))} · ${it.app} · ${it.qtype}\n$ans", highlight = it.rcode == 3)
+                val trk = isTracker(it.domain)
+                TwoLineAdapter.Item((if (trk) "⚠ " else "") + it.domain, "${fmt.format(Date(it.time))} · ${it.app} · ${it.qtype}\n$ans", highlight = trk || it.rcode == 3)
             }
         }
     }
