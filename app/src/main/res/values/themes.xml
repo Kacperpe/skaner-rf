@@ -32,6 +32,8 @@
         <item name="android:minHeight">48dp</item>
     </style>
 
+    <style name="RF" />
+
     <style name="RF.SmallButton" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:minHeight">48dp</item>
         <item name="android:textSize">12sp</item>
