@@ -459,9 +459,9 @@ class DeviceAdapter(private val onClick: (Device) -> Unit) : RecyclerView.Adapte
             d.type == "WIFI" -> "📶"; d.type == "BLE" -> if (d.tracker != null) "🏷" else "🔵"; d.type == "PROBE" -> "📡"; else -> "🔗"
         }
         val (iconBg, cardBg) = when {
-            d.followAlerted -> Ui.BAD to Color.parseColor("#3A1E28")
-            d.match != null -> Ui.WARN to Color.parseColor("#3A2E1E")
-            d.tracker != null -> Ui.ACCENT to Color.parseColor("#2A2342")
+            d.followAlerted -> Ui.BAD to Ui.BG_BAD
+            d.match != null -> Ui.WARN to Ui.BG_WARN
+            d.tracker != null -> Ui.ACCENT to Ui.BG_INFO
             else -> Ui.ACCENT_SOFT to Ui.SURFACE
         }
         h.icon.background = Ui.rounded(iconBg, 12, ctx)

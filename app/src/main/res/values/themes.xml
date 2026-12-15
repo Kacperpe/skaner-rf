@@ -1,30 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#16141C</color>
-    <color name="surface">#211E2B</color>
-    <color name="surface2">#2B2838</color>
-    <color name="accent">#6D4AFF</color>
-    <color name="accent_light">#8A6EFF</color>
-    <color name="text">#FFFFFF</color>
-    <color name="text2">#A7A4B5</color>
-    <color name="ok">#1EA885</color>
-    <color name="warn">#FF9900</color>
-    <color name="bad">#DC3251</color>
+    <color name="bg">#090D14</color>
+    <color name="surface">#141B26</color>
+    <color name="surface2">#1C2534</color>
+    <color name="border">#293344</color>
+    <color name="accent">#38BDF8</color>
+    <color name="accent_light">#7DD3FC</color>
+    <color name="text">#F1F5F9</color>
+    <color name="text2">#94A3B8</color>
+    <color name="ok">#10B981</color>
+    <color name="warn">#F59E0B</color>
+    <color name="bad">#EF4444</color>
 
     <style name="Theme.SkanerRF" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/accent</item>
-        <item name="colorOnPrimary">@color/text</item>
+        <item name="colorOnPrimary">#04121C</item>
         <item name="colorPrimaryContainer">@color/accent</item>
-        <item name="colorOnPrimaryContainer">@color/text</item>
+        <item name="colorOnPrimaryContainer">#04121C</item>
         <item name="colorSecondary">@color/accent_light</item>
-        <item name="colorSecondaryContainer">#3A2F70</item>
+        <item name="colorSecondaryContainer">#13364A</item>
         <item name="colorOnSecondaryContainer">@color/text</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorSurfaceContainer">@color/surface</item>
         <item name="colorSurfaceContainerHigh">@color/surface2</item>
         <item name="colorOnSurface">@color/text</item>
         <item name="colorOnSurfaceVariant">@color/text2</item>
-        <item name="colorOutline">#3D3A4A</item>
+        <item name="colorOutline">@color/border</item>
         <item name="android:colorBackground">@color/bg</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
@@ -36,12 +37,12 @@
     </style>
 
     <style name="Btn" parent="Widget.Material3.Button">
-        <item name="cornerRadius">24dp</item>
+        <item name="cornerRadius">12dp</item>
         <item name="android:minHeight">48dp</item>
     </style>
 
     <style name="BtnTonal" parent="Widget.Material3.Button.TonalButton">
-        <item name="cornerRadius">24dp</item>
+        <item name="cornerRadius">12dp</item>
     </style>
 
     <style name="BottomNav" parent="Widget.Material3.BottomNavigationView">
@@ -50,6 +51,6 @@
     </style>
 
     <style name="NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">#3A2F70</item>
+        <item name="android:color">#13364A</item>
     </style>
 </resources>

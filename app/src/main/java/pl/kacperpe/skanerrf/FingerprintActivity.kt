@@ -59,7 +59,7 @@ class FingerprintActivity : AppCompatActivity() {
 
         // ---- wynik ----
         val level = when { exposure >= 4 -> Ui.Level.BAD; exposure >= 2 -> Ui.Level.WARN; else -> Ui.Level.OK }
-        holder.addView(Ui.card(this, when (level) { Ui.Level.BAD -> android.graphics.Color.parseColor("#3A1E28"); Ui.Level.WARN -> android.graphics.Color.parseColor("#3A2E1E"); else -> Ui.SURFACE }).apply {
+        holder.addView(Ui.card(this, when (level) { Ui.Level.BAD -> Ui.BG_BAD; Ui.Level.WARN -> Ui.BG_WARN; else -> Ui.SURFACE }).apply {
             addView(Ui.h2(this@FingerprintActivity, when (level) {
                 Ui.Level.BAD -> "Łatwo Cię namierzyć"; Ui.Level.WARN -> "Średni ślad"; else -> "Mały ślad – dobrze"
             }).apply { setPadding(0, 0, 0, dp(4)) })

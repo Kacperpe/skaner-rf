@@ -15,18 +15,39 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.google.android.material.button.MaterialButton
 
-/** Wspólny wygląd: ciemne tło, fioletowy akcent, zaokrąglone karty. */
+/** Wspólny wygląd: industrial minimalism – granat + cyjan, zaokrąglone karty. */
 object Ui {
-    val BG = Color.parseColor("#16141C")
-    val SURFACE = Color.parseColor("#211E2B")
-    val SURFACE2 = Color.parseColor("#2B2838")
-    val ACCENT = Color.parseColor("#6D4AFF")
-    val ACCENT_SOFT = Color.parseColor("#3A2F70")
-    val TEXT = Color.WHITE
-    val TEXT2 = Color.parseColor("#A7A4B5")
-    val OK = Color.parseColor("#1EA885")
-    val WARN = Color.parseColor("#FF9900")
-    val BAD = Color.parseColor("#DC3251")
+    val BG = Color.parseColor("#090D14")
+    val SURFACE = Color.parseColor("#141B26")
+    val SURFACE2 = Color.parseColor("#1C2534")
+    val BORDER = Color.parseColor("#293344")
+    val ACCENT = Color.parseColor("#38BDF8")
+    val ACCENT_SOFT = Color.parseColor("#13364A")
+    val TEXT = Color.parseColor("#F1F5F9")
+    val TEXT2 = Color.parseColor("#94A3B8")
+    val OK = Color.parseColor("#10B981")
+    val WARN = Color.parseColor("#F59E0B")
+    val BAD = Color.parseColor("#EF4444")
+
+    // tła kart dla stanów (stonowane tinty na granacie)
+    val BG_BAD = Color.parseColor("#2A1620")
+    val BG_WARN = Color.parseColor("#2A2114")
+    val BG_INFO = Color.parseColor("#122230")
+
+    @Volatile private var sans: Typeface? = null
+    @Volatile private var mono: Typeface? = null
+    @Volatile private var fontsTried = false
+
+    private fun loadFonts(ctx: Context) {
+        if (fontsTried) return
+        fontsTried = true
+        try { sans = Typeface.createFromAsset(ctx.assets, "fonts/Inter.ttf") } catch (_: Exception) {}
+        try { mono = Typeface.createFromAsset(ctx.assets, "fonts/JetBrainsMono.ttf") } catch (_: Exception) {}
+    }
+
+    fun sans(ctx: Context): Typeface { loadFonts(ctx); return sans ?: Typeface.SANS_SERIF }
+    fun sansBold(ctx: Context): Typeface { loadFonts(ctx); return Typeface.create(sans ?: Typeface.SANS_SERIF, Typeface.BOLD) }
+    fun monoTf(ctx: Context): Typeface { loadFonts(ctx); return mono ?: Typeface.MONOSPACE }
 
     fun rounded(color: Int, radiusDp: Int, ctx: Context, stroke: Int? = null): GradientDrawable =
         GradientDrawable().apply {
@@ -36,25 +57,25 @@ object Ui {
         }
 
     fun h1(ctx: Context, t: String) = TextView(ctx).apply {
-        text = t; textSize = 26f; setTypeface(typeface, Typeface.BOLD); setTextColor(TEXT)
+        text = t; textSize = 25f; typeface = sansBold(ctx); setTextColor(TEXT); letterSpacing = -0.02f
     }
 
     fun h2(ctx: Context, t: String) = TextView(ctx).apply {
-        text = t; textSize = 17f; setTypeface(typeface, Typeface.BOLD); setTextColor(TEXT)
-        setPadding(0, ctx.dp(14), 0, ctx.dp(6))
+        text = t; textSize = 16f; typeface = sansBold(ctx); setTextColor(TEXT); letterSpacing = -0.01f
+        setPadding(0, ctx.dp(16), 0, ctx.dp(6))
     }
 
-    fun body(ctx: Context, t: CharSequence = "") = TextView(ctx).apply { text = t; textSize = 14f; setTextColor(TEXT) }
+    fun body(ctx: Context, t: CharSequence = "") = TextView(ctx).apply { text = t; textSize = 14f; typeface = sans(ctx); setTextColor(TEXT) }
 
-    fun caption(ctx: Context, t: CharSequence = "") = TextView(ctx).apply { text = t; textSize = 12.5f; setTextColor(TEXT2) }
+    fun caption(ctx: Context, t: CharSequence = "") = TextView(ctx).apply { text = t; textSize = 12.5f; typeface = sans(ctx); setTextColor(TEXT2); setLineSpacing(ctx.dp(2).toFloat(), 1f) }
 
     fun mono(ctx: Context, t: CharSequence = "") = TextView(ctx).apply {
-        text = t; textSize = 12f; typeface = Typeface.MONOSPACE; setTextColor(TEXT); setTextIsSelectable(true)
+        text = t; textSize = 12.5f; typeface = monoTf(ctx); setTextColor(TEXT); setTextIsSelectable(true)
     }
 
     fun card(ctx: Context, color: Int = SURFACE): LinearLayout = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
-        background = rounded(color, 16, ctx)
+        background = rounded(color, 14, ctx, if (color == SURFACE) BORDER else null)
         val p = ctx.dp(16); setPadding(p, p, p, p)
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { bottomMargin = ctx.dp(10) }
@@ -63,19 +84,22 @@ object Ui {
     fun button(ctx: Context, t: String, primary: Boolean = true, onClick: () -> Unit) = MaterialButton(ctx).apply {
         text = t
         isAllCaps = false
-        cornerRadius = ctx.dp(24)
+        cornerRadius = ctx.dp(12)
+        typeface = sansBold(ctx)
         if (primary) {
-            backgroundTintList = ColorStateList.valueOf(ACCENT); setTextColor(TEXT)
+            backgroundTintList = ColorStateList.valueOf(ACCENT); setTextColor(Color.parseColor("#04121C"))
         } else {
             backgroundTintList = ColorStateList.valueOf(SURFACE2); setTextColor(TEXT)
+            strokeColor = ColorStateList.valueOf(BORDER); strokeWidth = ctx.dp(1)
         }
         setOnClickListener { onClick() }
     }
 
     fun chip(ctx: Context, t: String, color: Int = ACCENT_SOFT) = TextView(ctx).apply {
-        text = t; textSize = 12f; setTextColor(TEXT)
-        background = rounded(color, 14, ctx)
-        setPadding(ctx.dp(10), ctx.dp(4), ctx.dp(10), ctx.dp(4))
+        text = t; textSize = 12.5f; typeface = sansBold(ctx)
+        setTextColor(if (color == ACCENT) Color.parseColor("#04121C") else TEXT)
+        background = rounded(color, 10, ctx, if (color != ACCENT) BORDER else null)
+        setPadding(ctx.dp(12), ctx.dp(6), ctx.dp(12), ctx.dp(6))
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { rightMargin = ctx.dp(6) }
     }
@@ -92,9 +116,9 @@ object Ui {
             Level.OK -> "✓" to OK; Level.WARN -> "!" to WARN; Level.BAD -> "✕" to BAD; Level.INFO -> "i" to ACCENT
         }
         val badge = TextView(ctx).apply {
-            text = sym; gravity = Gravity.CENTER; setTextColor(Color.WHITE); textSize = 13f
-            setTypeface(typeface, Typeface.BOLD)
-            background = rounded(col, 12, ctx)
+            text = sym; gravity = Gravity.CENTER; setTextColor(Color.parseColor("#04121C")); textSize = 13f
+            typeface = sansBold(ctx)
+            background = rounded(col, 8, ctx)
             layoutParams = LinearLayout.LayoutParams(ctx.dp(24), ctx.dp(24)).apply { rightMargin = ctx.dp(12); topMargin = ctx.dp(2) }
         }
         val texts = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
@@ -109,7 +133,7 @@ object Ui {
     fun tile(ctx: Context, emoji: String, title: String, sub: String, onClick: () -> Unit): View {
         val c = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(SURFACE, 16, ctx)
+            background = rounded(SURFACE, 14, ctx, BORDER)
             val p = ctx.dp(14); setPadding(p, p, p, p)
             isClickable = true; isFocusable = true
             foreground = ctx.getDrawable(android.R.drawable.list_selector_background)
@@ -117,10 +141,10 @@ object Ui {
         }
         c.addView(TextView(ctx).apply {
             text = emoji; textSize = 20f; gravity = Gravity.CENTER
-            background = rounded(ACCENT_SOFT, 12, ctx)
+            background = rounded(ACCENT_SOFT, 10, ctx, BORDER)
             layoutParams = LinearLayout.LayoutParams(ctx.dp(40), ctx.dp(40)).apply { bottomMargin = ctx.dp(10) }
         })
-        c.addView(body(ctx, title).apply { setTypeface(typeface, Typeface.BOLD); maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
+        c.addView(body(ctx, title).apply { typeface = sansBold(ctx); maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
         c.addView(caption(ctx, sub).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END })
         return c
     }
@@ -163,7 +187,7 @@ object Ui {
             layoutParams = LinearLayout.LayoutParams(a.dp(44), a.dp(44))
         })
         header.addView(TextView(a).apply {
-            text = title; textSize = 20f; setTypeface(typeface, Typeface.BOLD); setTextColor(TEXT)
+            text = title; textSize = 20f; typeface = sansBold(a); setTextColor(TEXT); letterSpacing = -0.01f
         })
         root.addView(header)
         val content = LinearLayout(a).apply {

@@ -117,7 +117,7 @@ class WifiAttackActivity : AppCompatActivity() {
         val last10s = DeauthLog.recent(10_000)
         val fromEsp = recent.filter { it.source == "ESP32" }
         holder.addView(Ui.h2(this, "Wymuszone rozłączenia (deauth)"))
-        holder.addView(Ui.card(this, if (last10s.size >= 20) android.graphics.Color.parseColor("#3A1E28") else Ui.SURFACE).apply {
+        holder.addView(Ui.card(this, if (last10s.size >= 20) Ui.BG_BAD else Ui.SURFACE).apply {
             when {
                 last10s.size >= 20 -> addView(Ui.check(this@WifiAttackActivity, Ui.Level.BAD, "Trwa atak deauth: ${last10s.size} ramek w 10 s",
                     "Ktoś masowo rozłącza urządzenia w eterze. Twój telefon i tak się przed tym nie obroni – to atak na warstwę radiową."))

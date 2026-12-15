@@ -91,7 +91,7 @@ class RouterActivity : AppCompatActivity() {
     private fun show(f: List<AuditActivity.Finding>, h: LanScanner.Host?) {
         dyn.removeAllViews()
         val bad = f.count { it.level == Ui.Level.BAD }; val warn = f.count { it.level == Ui.Level.WARN }
-        dyn.addView(Ui.card(this, if (bad > 0) android.graphics.Color.parseColor("#3A1E28") else Ui.SURFACE).apply {
+        dyn.addView(Ui.card(this, if (bad > 0) Ui.BG_BAD else Ui.SURFACE).apply {
             addView(Ui.h2(this@RouterActivity, when {
                 bad > 0 -> "$bad poważne problemy, $warn do poprawy"
                 warn > 0 -> "$warn rzeczy do poprawy"

@@ -6,3 +6,4 @@ local.properties
 .idea/
 app/src/main/assets/manuf.txt
 app/src/main/assets/company_ids.json
+app/src/main/assets/fonts/

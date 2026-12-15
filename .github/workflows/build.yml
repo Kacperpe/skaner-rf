@@ -30,6 +30,13 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/NordicSemiconductor/bluetooth-numbers-database/master/v1/company_ids.json -o app/src/main/assets/company_ids.json || echo "company ids download failed"
           wc -l app/src/main/assets/* || true
 
+      - name: Download fonts (Inter + JetBrains Mono)
+        run: |
+          mkdir -p app/src/main/assets/fonts
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf" -o app/src/main/assets/fonts/Inter.ttf || echo "Inter download failed"
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf" -o app/src/main/assets/fonts/JetBrainsMono.ttf || echo "JetBrainsMono download failed"
+          ls -la app/src/main/assets/fonts/ || true
+
       - name: Build
         run: gradle assembleDebug --no-daemon
 

@@ -156,7 +156,7 @@ class AuditActivity : AppCompatActivity() {
         while (box.childCount > 3) box.removeViewAt(3)
         val bad = (sys + apps).count { it.level == Ui.Level.BAD }
         val warn = (sys + apps).count { it.level == Ui.Level.WARN }
-        box.addView(Ui.card(this, if (bad > 0) android.graphics.Color.parseColor("#3A1E28") else Ui.SURFACE).apply {
+        box.addView(Ui.card(this, if (bad > 0) Ui.BG_BAD else Ui.SURFACE).apply {
             addView(Ui.h2(this@AuditActivity, when {
                 bad > 0 -> "Znaleziono $bad poważne sygnały"
                 warn > 0 -> "$warn rzeczy do sprawdzenia"

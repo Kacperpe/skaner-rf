@@ -49,7 +49,7 @@ class LanActivity : AppCompatActivity() {
                 "Apple" -> "📱"; "Android", "Ten telefon" -> "📱"; "NAS" -> "🗄"; "IoT / smart home" -> "💡"
                 "Komputer Windows", "Komputer / udział" -> "💻"; else -> "🔹"
             }
-            val card = Ui.card(this, if (h.kind == "Kamera / rejestrator") android.graphics.Color.parseColor("#3A2E1E") else Ui.SURFACE)
+            val card = Ui.card(this, if (h.kind == "Kamera / rejestrator") Ui.BG_WARN else Ui.SURFACE)
             card.addView(Ui.body(this, "$emoji  ${h.name.ifBlank { h.ip }}").apply { setTypeface(typeface, android.graphics.Typeface.BOLD) })
             card.addView(Ui.caption(this, "${h.ip} · ${h.kind}" + if (h.ports.isNotEmpty()) " · porty: " + h.ports.sorted().joinToString(", ") else ""))
             h.banners.values.firstOrNull()?.let { card.addView(Ui.caption(this, it)) }
