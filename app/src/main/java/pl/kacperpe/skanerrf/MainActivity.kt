@@ -136,6 +136,7 @@ class MainActivity : AppCompatActivity() {
             Ui.tile(this, "🔊", "Ultradźwięki", "Beacony 18–22 kHz, spektrogram") { go(UltrasoundActivity::class.java) },
             Ui.tile(this, "🏨", "Tryb hotelowy", "Ukryte kamery i urządzenia IoT") { go(HotelActivity::class.java) },
             Ui.tile(this, "🥷", "Prywatność w sieci", "Co zdradza telefon i jak to ukryć") { go(PrivacyActivity::class.java) },
+            Ui.tile(this, "🫥", "Odcisk w sieci", "Ślad, szyfrowanie ruchu, Tor, root") { go(FingerprintActivity::class.java) },
             Ui.tile(this, "🏷", "Trackery", "AirTag, SmartTag, Tile wokół Ciebie") { filter = 3; buildChips(); selectNav(R.id.nav_scan) },
         )))
 
