@@ -95,4 +95,27 @@ object GattDecode {
         val s = Lookup.shortUuid(uuid)
         return profileServices[s] ?: memberServices[s]?.let { "usługa producenta: $it" } ?: Lookup.gattName(uuid)
     }
+
+    // słowa w nazwie/producencie → typ urządzenia
+    private val nameKeywords = listOf(
+        "omron" to "ciśnieniomierz", "blood pressure" to "ciśnieniomierz", "ciśnieniomierz" to "ciśnieniomierz",
+        "glucose" to "glukometr", "glukometr" to "glukometr", "oximeter" to "pulsoksymetr", "thermomet" to "termometr",
+        "scale" to "waga", "waga" to "waga", "mi band" to "opaska fitness", "smart band" to "opaska fitness",
+        "miband" to "opaska fitness", "fitbit" to "opaska fitness", "garmin" to "zegarek sportowy", "amazfit" to "opaska fitness",
+        "watch" to "smartwatch", "airpods" to "słuchawki", "buds" to "słuchawki", "headphone" to "słuchawki",
+        "wf-" to "słuchawki", "wh-" to "słuchawki", "jbl" to "głośnik/słuchawki", "bose" to "głośnik/słuchawki",
+        "airtag" to "lokalizator", "smarttag" to "lokalizator", "tile" to "lokalizator", "chipolo" to "lokalizator",
+        "printer" to "drukarka", "keyboard" to "klawiatura", "mouse" to "mysz", "gamepad" to "kontroler",
+        "bulb" to "żarówka smart", "light" to "oświetlenie smart", "plug" to "gniazdko smart", "kettle" to "czajnik smart",
+        "shelly" to "przekaźnik smart", "sonoff" to "przekaźnik smart", "thermostat" to "termostat", "lock" to "zamek smart",
+        "tv" to "telewizor", "bravia" to "telewizor", "beacon" to "beacon", "esp_" to "ESP (DIY/IoT)", "esp-" to "ESP (DIY/IoT)",
+    )
+
+    /** Zgaduje typ urządzenia z danych rozgłoszeniowych (bez łączenia). */
+    fun guessFromAdvert(name: String, vendor: String, serviceUuids: List<String>): String? {
+        serviceUuids.map { Lookup.shortUuid(it) }.firstNotNullOfOrNull { profileServices[it] }?.let { return it }
+        serviceUuids.map { Lookup.shortUuid(it) }.firstNotNullOfOrNull { memberServices[it] }?.let { return it }
+        val n = (name + " " + vendor).lowercase()
+        return nameKeywords.firstOrNull { n.contains(it.first) }?.second
+    }
 }

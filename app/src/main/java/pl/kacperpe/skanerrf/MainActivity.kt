@@ -445,9 +445,14 @@ class DeviceAdapter(private val onClick: (Device) -> Unit) : RecyclerView.Adapte
             d.vendor.isNotBlank() && !d.randomMac -> d.vendor
             else -> "(bez nazwy)"
         }
-        val cat = Lookup.deviceCategory(d.vendor, d.name)
+        val camIot = Lookup.deviceCategory(d.vendor, d.name)
+        val cat = camIot ?: if (d.type == "BLE") GattDecode.guessFromAdvert(d.name, d.vendor, d.serviceUuids) else null
         h.icon.text = when {
-            cat == "Kamera" -> "📷"; cat == "IoT" -> "💡"
+            camIot == "Kamera" -> "📷"; camIot == "IoT" -> "💡"
+            cat == "ciśnieniomierz" || cat == "glukometr" || cat == "termometr" || cat == "pulsoksymetr" || cat == "waga" -> "🩺"
+            cat == "opaska fitness" || cat == "smartwatch" || cat == "zegarek sportowy" -> "⌚"
+            cat == "słuchawki" || cat == "głośnik/słuchawki" -> "🎧"
+            cat == "lokalizator" -> "🏷"
             d.type == "WIFI" -> "📶"; d.type == "BLE" -> if (d.tracker != null) "🏷" else "🔵"; d.type == "PROBE" -> "📡"; else -> "🔗"
         }
         val (iconBg, cardBg) = when {

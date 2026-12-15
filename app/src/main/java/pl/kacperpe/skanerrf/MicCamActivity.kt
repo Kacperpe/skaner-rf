@@ -39,6 +39,19 @@ class MicCamActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val box = Ui.screen(this, "Mikrofon i kamera", "Pokazuje na żywo, kiedy coś na telefonie nagrywa dźwięk albo używa aparatu. " +
             "Jeśli zapala się, gdy nic sam nie robisz, to sygnał ostrzegawczy. Nie podsłuchuje – tylko wykrywa użycie.")
+        box.addView(Ui.card(this).apply {
+            addView(Ui.body(this@MicCamActivity, "Strażnik w tle"))
+            addView(Ui.caption(this@MicCamActivity, "Gdy włączony, apka działa w tle i wysyła powiadomienie, gdy mikrofon albo kamera włączą się przy wygaszonym ekranie."))
+            val b = Ui.button(this@MicCamActivity, if (GuardService.isOn(this@MicCamActivity)) "Strażnik: WŁĄCZONY – wyłącz" else "Włącz strażnika w tle",
+                GuardService.isOn(this@MicCamActivity).not()) {}
+            b.setOnClickListener {
+                val on = !GuardService.isOn(this@MicCamActivity)
+                GuardService.setOn(this@MicCamActivity, on)
+                b.text = if (on) "Strażnik: WŁĄCZONY – wyłącz" else "Włącz strażnika w tle"
+            }
+            b.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) }
+            addView(b)
+        })
         micCard = Ui.card(this); box.addView(Ui.h2(this, "Mikrofon")); box.addView(micCard)
         camCard = Ui.card(this); box.addView(Ui.h2(this, "Kamera")); box.addView(camCard)
         box.addView(Ui.caption(this, "Android nie podaje nazwy aplikacji używającej kamery – zobaczysz sam fakt użycia. Sprawdź wtedy, co masz otwarte, i wskaźnik prywatności przy zegarze."))
