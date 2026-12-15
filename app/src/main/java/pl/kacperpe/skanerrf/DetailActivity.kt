@@ -174,6 +174,8 @@ class DetailActivity : AppCompatActivity() {
         }
         closeGatt()
         gattLog.clear()
+        decoded.clear()
+        summarized = false
         log("Łączenie z ${key.substringAfter('|')}…")
         try {
             val dev = (getSystemService(BLUETOOTH_SERVICE) as BluetoothManager).adapter.getRemoteDevice(key.substringAfter('|'))
@@ -204,14 +206,17 @@ class DetailActivity : AppCompatActivity() {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
             when (newState) {
                 BluetoothProfile.STATE_CONNECTED -> { log("Połączono. Szukam usług…"); g.discoverServices() }
-                BluetoothProfile.STATE_DISCONNECTED -> log("Rozłączono (status $status)")
+                BluetoothProfile.STATE_DISCONNECTED -> { log("Rozłączono: ${GattDecode.status(status)}"); if (decoded.isNotEmpty()) summarize() }
             }
         }
 
         override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
             readQueue.clear()
+            decoded.clear()
+            serviceUuids = g.services.map { it.uuid.toString() }
             for (s in g.services) {
-                log("\n■ ${Lookup.shortUuid(s.uuid.toString())} ${Lookup.gattName(s.uuid.toString())}")
+                val label = GattDecode.serviceLabel(s.uuid.toString())
+                log("\n■ ${Lookup.shortUuid(s.uuid.toString())} $label")
                 for (c in s.characteristics) {
                     val p = c.properties
                     val props = listOfNotNull(
@@ -230,7 +235,7 @@ class DetailActivity : AppCompatActivity() {
         }
 
         private fun readNext(g: BluetoothGatt) {
-            val c = readQueue.removeFirstOrNull() ?: run { log("Gotowe."); return }
+            val c = readQueue.removeFirstOrNull() ?: run { log("Gotowe."); summarize(); return }
             @Suppress("DEPRECATION")
             if (!g.readCharacteristic(c)) readNext(g)
         }
@@ -246,15 +251,40 @@ class DetailActivity : AppCompatActivity() {
         }
 
         private fun handleRead(g: BluetoothGatt, c: BluetoothGattCharacteristic, v: ByteArray, status: Int) {
-            val name = Lookup.gattName(c.uuid.toString()).ifBlank { Lookup.shortUuid(c.uuid.toString()) }
+            val short = Lookup.shortUuid(c.uuid.toString())
+            val name = Lookup.gattName(c.uuid.toString()).ifBlank { short }
             if (status == BluetoothGatt.GATT_SUCCESS) {
-                val shown = when {
-                    Lookup.shortUuid(c.uuid.toString()) == "2a19" && v.isNotEmpty() -> "${v[0].toInt() and 0xFF}%"
-                    else -> v.printable()?.let { "\"$it\"" } ?: v.hex(" ")
+                // tłumaczenie znanych charakterystyk na ludzki język
+                val decodedVal: String? = when (short) {
+                    "2a01" -> if (v.size >= 2) GattDecode.appearance(((v[1].toInt() and 0xFF) shl 8) or (v[0].toInt() and 0xFF)) else null
+                    "2a04" -> GattDecode.connParams(v)
+                    "2a50" -> GattDecode.pnpId(v)
+                    "2a19" -> if (v.isNotEmpty()) "${v[0].toInt() and 0xFF}%" else null
+                    else -> null
                 }
-                log("$name = $shown")
-            } else log("$name: błąd odczytu ($status)")
+                val raw = v.printable()?.let { "\"$it\"" } ?: v.hex(" ").ifBlank { "(puste)" }
+                when (short) {
+                    "2a29" -> decoded["producent"] = String(v)
+                    "2a24" -> decoded["model"] = String(v)
+                    "2a01" -> if (v.size >= 2) decoded["appearance"] = (((v[1].toInt() and 0xFF) shl 8) or (v[0].toInt() and 0xFF)).toString()
+                }
+                log(if (decodedVal != null) "$name = $decodedVal" else "$name = $raw")
+            } else log("$name: błąd odczytu (${GattDecode.status(status)})")
             readNext(g)
+        }
+    }
+
+    private val decoded = linkedMapOf<String, String>()
+    private var serviceUuids: List<String> = emptyList()
+    @Volatile private var summarized = false
+
+    private fun summarize() {
+        if (summarized) return
+        summarized = true
+        val s = GattDecode.summarize(decoded["producent"], decoded["model"], decoded["appearance"]?.toIntOrNull(), serviceUuids)
+        runOnUiThread {
+            gattLog.insert(0, "🔎 $s\n\n")
+            gattOut.text = gattLog
         }
     }
 }

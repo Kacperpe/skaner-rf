@@ -1,0 +1,98 @@
+package pl.kacperpe.skanerrf
+
+/** Tłumaczy surowe wartości i UUID-y BLE na zrozumiały opis. */
+object GattDecode {
+
+    /** 2a01 Appearance → kategoria urządzenia po polsku. */
+    fun appearance(v: Int): String {
+        val cat = v shr 6
+        val sub = v and 0x3F
+        val name = when (cat) {
+            0 -> "nieznane"; 1 -> "telefon"; 2 -> "komputer"; 3 -> "zegarek"; 4 -> "zegar"; 5 -> "ekran"
+            6 -> "pilot"; 7 -> "okulary"; 8 -> "tag"; 9 -> "brelok"; 10 -> "odtwarzacz multimediów"; 11 -> "czytnik kodów"
+            12 -> "termometr"; 13 -> "czujnik tętna"; 14 -> "ciśnieniomierz"; 15 -> "klawiatura/mysz/HID"
+            16 -> "glukometr"; 17 -> "czujnik kroków/biegu"; 18 -> "czujnik rowerowy"; 19 -> "sterownik"
+            20 -> "urządzenie sieciowe"; 21 -> "czujnik"; 22 -> "oświetlenie"; 23 -> "wentylator"; 24 -> "klimatyzacja/HVAC"
+            31 -> "źródło światła"; 49 -> "pulsoksymetr"; 50 -> "waga"; 51 -> "pojazd osobisty"; 52 -> "monitor glikemii (CGM)"
+            64 -> "sprzęt sportowy outdoor"; else -> "kategoria $cat"
+        }
+        val extra = when {
+            cat == 14 && sub == 1 -> " (naramienny)"
+            cat == 14 && sub == 2 -> " (nadgarstkowy)"
+            cat == 1 || cat == 15 -> ""
+            else -> ""
+        }
+        return "$name$extra"
+    }
+
+    /** 2a04 Peripheral Preferred Connection Parameters. */
+    fun connParams(b: ByteArray): String? {
+        if (b.size < 8) return null
+        fun u16(i: Int) = ((b[i + 1].toInt() and 0xFF) shl 8) or (b[i].toInt() and 0xFF)
+        val min = u16(0) * 1.25; val max = u16(2) * 1.25; val lat = u16(4); val timeout = u16(6) * 10
+        return "interwał %.1f–%.1f ms, opóźnienie $lat, timeout $timeout ms".format(min, max)
+    }
+
+    /** 2a50 PnP ID → producent. */
+    fun pnpId(b: ByteArray): String? {
+        if (b.size < 7) return null
+        val srcName = when (b[0].toInt()) { 1 -> "Bluetooth SIG"; 2 -> "USB"; else -> "?" }
+        val vid = ((b[2].toInt() and 0xFF) shl 8) or (b[1].toInt() and 0xFF)
+        val pid = ((b[4].toInt() and 0xFF) shl 8) or (b[3].toInt() and 0xFF)
+        val vendor = if (b[0].toInt() == 1) Lookup.company(vid) else null
+        return "producent ${vendor ?: "0x%04X".format(vid)} ($srcName), produkt 0x%04X".format(pid)
+    }
+
+    /** Kod zakończenia połączenia GATT. */
+    fun status(code: Int): String = when (code) {
+        0 -> "OK"
+        8 -> "timeout – urządzenie zniknęło z zasięgu"
+        19 -> "urządzenie samo zakończyło połączenie (częste, gdy nie jesteś sparowany)"
+        22 -> "połączenie zakończone lokalnie"
+        34 -> "timeout LMP/LL"
+        62 -> "nie udało się nawiązać połączenia"
+        133 -> "błąd ogólny (często: wymaga parowania albo złe timingi)"
+        else -> "status $code"
+    }
+
+    /** Krótkie, 16-bitowe UUID-y usług przypisane konkretnym firmom (member UUID, 0xFExx). */
+    private val memberServices = mapOf(
+        "fe4a" to "Omron Healthcare", "fd5a" to "Samsung", "feed" to "Tile", "feec" to "Tile",
+        "fe9f" to "Google", "fe07" to "Microsoft", "fd6f" to "Exposure Notification (COVID)",
+        "fdaf" to "Apple", "fe2c" to "Google Fast Pair", "fe03" to "Amazon", "fe8f" to "CSR/Qualcomm",
+    )
+
+    /** Standardowe usługi profilowe → typ urządzenia. */
+    private val profileServices = mapOf(
+        "1810" to "ciśnieniomierz (Blood Pressure)", "1809" to "termometr medyczny", "1808" to "glukometr",
+        "181d" to "waga", "180d" to "pomiar tętna", "1816" to "czujnik prędkości/kadencji roweru",
+        "1818" to "pomiar mocy (rower)", "1814" to "czujnik biegu", "1826" to "sprzęt fitness",
+        "1812" to "klawiatura/mysz/kontroler (HID)", "1802" to "alarm bliskości", "1803" to "wykrywanie oddalenia",
+        "1819" to "lokalizacja/nawigacja", "183b" to "kontrola głośności (LE Audio)", "1848" to "sterowanie multimediami",
+        "1849" to "sterowanie multimediami (LE Audio)", "184c" to "telefonia (LE Audio)", "1850" to "LE Audio",
+        "fe4a" to "urządzenie medyczne Omron",
+    )
+
+    /** Zgaduje, czym jest urządzenie, na podstawie zebranych danych i usług. */
+    fun summarize(manufacturer: String?, model: String?, appearanceVal: Int?, serviceUuids: List<String>): String {
+        val parts = mutableListOf<String>()
+        val short = serviceUuids.map { Lookup.shortUuid(it) }
+        val profile = short.firstNotNullOfOrNull { profileServices[it] }
+        val member = short.firstNotNullOfOrNull { memberServices[it] }
+        val appName = appearanceVal?.let { appearance(it) }
+        val type = profile ?: appName?.takeIf { !it.startsWith("kategoria") && it != "nieznane" }
+        when {
+            !manufacturer.isNullOrBlank() && !model.isNullOrBlank() -> parts += "$manufacturer $model"
+            !manufacturer.isNullOrBlank() -> parts += manufacturer
+            member != null -> parts += member
+        }
+        if (type != null) parts += "typ: $type"
+        else if (member != null && manufacturer.isNullOrBlank()) parts += "producent: $member"
+        return if (parts.isEmpty()) "Nie udało się jednoznacznie rozpoznać urządzenia." else "To wygląda na: " + parts.joinToString(" · ")
+    }
+
+    fun serviceLabel(uuid: String): String {
+        val s = Lookup.shortUuid(uuid)
+        return profileServices[s] ?: memberServices[s]?.let { "usługa producenta: $it" } ?: Lookup.gattName(uuid)
+    }
+}
