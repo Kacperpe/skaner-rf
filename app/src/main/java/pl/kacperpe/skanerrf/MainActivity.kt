@@ -131,6 +131,7 @@ class MainActivity : AppCompatActivity() {
             Ui.tile(this, "🛡", "Audyt telefonu", "Stalkerware, certyfikaty, uprawnienia") { go(AuditActivity::class.java) },
             Ui.tile(this, "🎙", "Mikrofon i kamera", "Kto nagrywa, na żywo") { go(MicCamActivity::class.java) },
             Ui.tile(this, "✅", "Utwardzanie", "Lista kroków przeciw podsłuchowi") { go(HardeningActivity::class.java) },
+            Ui.tile(this, "🔒", "Blokada awaryjna", "Lockdown i szybka blokada ekranu") { go(LockdownActivity::class.java) },
             Ui.tile(this, "📶", "Fałszywe BTS", "Stacje bazowe, wykrywanie IMSI-catcherów") { go(CellActivity::class.java) },
             Ui.tile(this, "🛰", "GPS", "Satelity, zakłócanie i spoofing") { go(GnssActivity::class.java) },
             Ui.tile(this, "🔊", "Ultradźwięki", "Beacony 18–22 kHz, spektrogram") { go(UltrasoundActivity::class.java) },
@@ -148,6 +149,7 @@ class MainActivity : AppCompatActivity() {
             Ui.tile(this, "🔐", "Audyt routera", "Porty, UPnP, WPS, panel admina") { go(RouterActivity::class.java) },
             Ui.tile(this, "📊", "Kanały Wi-Fi", "Zajętość 2,4/5/6 GHz") { go(ChannelActivity::class.java) },
             Ui.tile(this, "🌐", "Ruch DNS", "Które apki z czym się łączą") { go(DnsActivity::class.java) },
+            Ui.tile(this, "🦈", "Pełny ruch", "Jak Wireshark – Twój ruch, .pcap") { go(TrafficActivity::class.java) },
             Ui.tile(this, "📡", "ESP32", if (Esp32Client.connected) "Połączony" else "Probe requesty przez sniffer") { toggleEsp() },
         )))
 
