@@ -109,6 +109,40 @@ object GattDecode {
         "bulb" to "żarówka smart", "light" to "oświetlenie smart", "plug" to "gniazdko smart", "kettle" to "czajnik smart",
         "shelly" to "przekaźnik smart", "sonoff" to "przekaźnik smart", "thermostat" to "termostat", "lock" to "zamek smart",
         "tv" to "telewizor", "bravia" to "telewizor", "beacon" to "beacon", "esp_" to "ESP (DIY/IoT)", "esp-" to "ESP (DIY/IoT)",
+        // słuchawki / audio
+        "soundcore" to "słuchawki/głośnik", "galaxy buds" to "słuchawki", "pixel buds" to "słuchawki", "quietcomfort" to "słuchawki",
+        "beats" to "słuchawki", "sennheiser" to "słuchawki", "momentum" to "słuchawki", "nothing ear" to "słuchawki",
+        "jabra" to "słuchawki", "marshall" to "głośnik", "sonos" to "głośnik", "flip" to "głośnik", "charge" to "głośnik",
+        "soundbar" to "soundbar", "echo" to "głośnik (Alexa)", "homepod" to "głośnik", "nest audio" to "głośnik",
+        // zdrowie / fitness
+        "libre" to "sensor glikemii (CGM)", "dexcom" to "sensor glikemii (CGM)", "guardian" to "sensor glikemii (CGM)",
+        "polar" to "pas/pulsometr", "wahoo" to "czujnik rowerowy", "tickr" to "pas pulsometr", "hrm" to "pas pulsometr",
+        "whoop" to "opaska fitness", "oura" to "pierścień fitness", "withings" to "urządzenie zdrowotne", "ihealth" to "urządzenie zdrowotne",
+        "oral-b" to "szczoteczka soniczna", "oralb" to "szczoteczka soniczna", "sonicare" to "szczoteczka soniczna",
+        "forerunner" to "zegarek sportowy", "fenix" to "zegarek sportowy", "venu" to "zegarek sportowy", "instinct" to "zegarek sportowy",
+        "suunto" to "zegarek sportowy", "coros" to "zegarek sportowy", "galaxy watch" to "smartwatch", "apple watch" to "smartwatch",
+        // dom / AGD
+        "roborock" to "robot sprzątający", "roomba" to "robot sprzątający", "dreame" to "robot sprzątający", "ecovacs" to "robot sprzątający",
+        "govee" to "oświetlenie smart", "yeelight" to "oświetlenie smart", "hue" to "oświetlenie Philips Hue", "lifx" to "oświetlenie smart",
+        "nanoleaf" to "panele świetlne", "tapo" to "urządzenie smart (TP-Link)", "kasa" to "urządzenie smart (TP-Link)",
+        "meross" to "urządzenie smart", "aqara" to "czujnik smart home", "switchbot" to "sterownik smart", "nous" to "urządzenie smart",
+        "fridge" to "lodówka", "washer" to "pralka", "dishwasher" to "zmywarka", "oven" to "piekarnik", "airfryer" to "frytkownica",
+        "coffee" to "ekspres do kawy", "purifier" to "oczyszczacz powietrza", "humidifier" to "nawilżacz", "nespresso" to "ekspres do kawy",
+        // transport
+        "tpms" to "czujnik ciśnienia w oponach", "xiaomi scooter" to "hulajnoga elektryczna", "ninebot" to "hulajnoga elektryczna",
+        "vanmoof" to "rower elektryczny", "cowboy" to "rower elektryczny",
+        "obd" to "czytnik OBD (auto)", "tesla" to "pojazd Tesla", "myaudi" to "samochód (handsfree)",
+        // peryferia / rozrywka
+        "dualsense" to "pad PlayStation", "dualshock" to "pad PlayStation", "xbox" to "pad Xbox", "joy-con" to "kontroler Switch",
+        "pro controller" to "kontroler Switch", "stadia" to "kontroler", "steam" to "kontroler", "8bitdo" to "kontroler",
+        "pencil" to "rysik", "stylus" to "rysik", "logi" to "peryferia Logitech", "mx " to "mysz Logitech", "k380" to "klawiatura",
+        "remote" to "pilot", "firestick" to "odtwarzacz multimediów", "chromecast" to "odtwarzacz multimediów", "shield" to "odtwarzacz multimediów",
+        // inne codzienne
+        "petkit" to "akcesorium dla zwierząt", "tractive" to "lokalizator zwierzęcia", "fipo" to "lokalizator zwierzęcia",
+        "camera" to "kamera", "kamera" to "kamera", "doorbell" to "wideodomofon", "babymonitor" to "niania elektroniczna",
+        "scale" to "waga", "renpho" to "waga", "eufy" to "urządzenie smart (Anker)", "anker" to "urządzenie Anker",
+        "level" to "zamek smart", "august" to "zamek smart", "nuki" to "zamek smart", "tedee" to "zamek smart",
+        "flipper" to "Flipper Zero", "pwnagotchi" to "Pwnagotchi (narzędzie)",
     )
 
     /** Zgaduje typ urządzenia z danych rozgłoszeniowych (bez łączenia). */
