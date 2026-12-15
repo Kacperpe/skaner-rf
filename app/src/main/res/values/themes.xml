@@ -1,39 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#090D14</color>
-    <color name="surface">#141B26</color>
-    <color name="surface2">#1C2534</color>
-    <color name="border">#293344</color>
-    <color name="accent">#38BDF8</color>
-    <color name="accent_light">#7DD3FC</color>
-    <color name="text">#F1F5F9</color>
-    <color name="text2">#94A3B8</color>
-    <color name="ok">#10B981</color>
-    <color name="warn">#F59E0B</color>
-    <color name="bad">#EF4444</color>
-
     <style name="Theme.SkanerRF" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/accent</item>
-        <item name="colorOnPrimary">#04121C</item>
-        <item name="colorPrimaryContainer">@color/accent</item>
-        <item name="colorOnPrimaryContainer">#04121C</item>
-        <item name="colorSecondary">@color/accent_light</item>
-        <item name="colorSecondaryContainer">#13364A</item>
-        <item name="colorOnSecondaryContainer">@color/text</item>
-        <item name="colorSurface">@color/surface</item>
-        <item name="colorSurfaceContainer">@color/surface</item>
-        <item name="colorSurfaceContainerHigh">@color/surface2</item>
-        <item name="colorOnSurface">@color/text</item>
-        <item name="colorOnSurfaceVariant">@color/text2</item>
-        <item name="colorOutline">@color/border</item>
-        <item name="android:colorBackground">@color/bg</item>
-        <item name="android:windowBackground">@color/bg</item>
-        <item name="android:statusBarColor">@color/bg</item>
-        <item name="android:navigationBarColor">@color/surface</item>
-        <item name="android:textColorPrimary">@color/text</item>
-        <item name="android:textColorSecondary">@color/text2</item>
+        <item name="colorPrimary">@color/rf_primary</item>
+        <item name="colorOnPrimary">@color/rf_on_primary</item>
+        <item name="colorPrimaryContainer">@color/rf_primary_soft</item>
+        <item name="colorOnPrimaryContainer">@color/rf_text</item>
+        <item name="colorSecondary">@color/rf_primary</item>
+        <item name="colorSecondaryContainer">@color/rf_primary_soft</item>
+        <item name="colorOnSecondaryContainer">@color/rf_text</item>
+        <item name="colorSurface">@color/rf_surface</item>
+        <item name="colorSurfaceContainer">@color/rf_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/rf_surface2</item>
+        <item name="colorOnSurface">@color/rf_text</item>
+        <item name="colorOnSurfaceVariant">@color/rf_muted</item>
+        <item name="colorOutline">@color/rf_border</item>
+        <item name="colorError">@color/rf_error</item>
+        <item name="android:colorBackground">@color/rf_bg</item>
+        <item name="android:windowBackground">@color/rf_bg</item>
+        <item name="android:statusBarColor">@color/rf_bg</item>
+        <item name="android:navigationBarColor">@color/rf_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:textColorPrimary">@color/rf_text</item>
+        <item name="android:textColorSecondary">@color/rf_muted</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="materialButtonStyle">@style/Btn</item>
-        <item name="bottomNavigationStyle">@style/BottomNav</item>
     </style>
 
     <style name="Btn" parent="Widget.Material3.Button">
@@ -41,16 +32,57 @@
         <item name="android:minHeight">48dp</item>
     </style>
 
-    <style name="BtnTonal" parent="Widget.Material3.Button.TonalButton">
+    <style name="RF.SmallButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/rf_text</item>
+        <item name="strokeColor">@color/rf_border</item>
         <item name="cornerRadius">12dp</item>
     </style>
 
-    <style name="BottomNav" parent="Widget.Material3.BottomNavigationView">
-        <item name="backgroundTint">@color/surface</item>
-        <item name="itemActiveIndicatorStyle">@style/NavIndicator</item>
+    <style name="RF.StatLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/rf_muted</item>
     </style>
 
-    <style name="NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">#13364A</item>
+    <style name="RF.StatValue">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textColor">@color/rf_text</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="RF.CardTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/rf_text</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="RF.Caption">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/rf_muted</item>
+    </style>
+
+    <style name="RF.Nav">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/rf_muted</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
     </style>
 </resources>

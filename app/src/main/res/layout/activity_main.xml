@@ -1,123 +1,324 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/screen"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
-    android:fitsSystemWindows="true"
-    android:orientation="vertical">
+    android:background="@color/rf_bg"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <!-- NAGŁÓWEK -->
+    <LinearLayout
+        android:id="@+id/dashboard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.14"
+            android:text="RF MONITOR  /  WI-FI + BLE"
+            android:textColor="@color/rf_primary"
+            android:textSize="11sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:text="Skaner RF"
+            android:textColor="@color/rf_text"
+            android:textSize="28sp" />
+
+        <TextView
+            android:id="@+id/scanState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:text="○  Skanowanie zatrzymane"
+            android:textColor="@color/rf_muted"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/alertBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/rf_card_alert"
+            android:padding="12dp"
+            android:textColor="@color/rf_error"
+            android:textSize="13sp"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- SKANER -->
-        <LinearLayout
-            android:id="@+id/paneScan"
+        <!-- PRZEGLĄD -->
+        <ScrollView
+            android:id="@+id/pageOverview"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingTop="12dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Skaner RF"
-                android:textColor="@color/text"
-                android:textSize="26sp"
-                android:textStyle="bold" />
+            android:fillViewport="true">
 
             <LinearLayout
-                android:id="@+id/hero"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:orientation="vertical">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <View
-                        android:id="@+id/heroDot"
-                        android:layout_width="10dp"
-                        android:layout_height="10dp"
-                        android:layout_marginEnd="8dp" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/rf_card"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+                        <TextView style="@style/RF.StatLabel" android:text="Wi-Fi" />
+                        <TextView android:id="@+id/wifiCount" style="@style/RF.StatValue" android:text="0" />
+                    </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/heroTitle"
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/rf_card"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+                        <TextView style="@style/RF.StatLabel" android:text="Bluetooth LE" />
+                        <TextView android:id="@+id/bleCount" style="@style/RF.StatValue" android:text="0" />
+                    </LinearLayout>
+
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Skanowanie wyłączone"
-                        android:textColor="@color/text"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
+                        android:background="@drawable/rf_card"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+                        <TextView style="@style/RF.StatLabel" android:text="Obserwowane" />
+                        <TextView android:id="@+id/watchCount" style="@style/RF.StatValue" android:text="0" />
+                    </LinearLayout>
                 </LinearLayout>
 
-                <TextView
-                    android:id="@+id/status"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textColor="@color/text2"
-                    android:textSize="12.5sp" />
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnStart"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:layout_marginTop="12dp"
-                    android:text="Rozpocznij skanowanie"
-                    android:textAllCaps="false"
-                    android:textSize="16sp"
-                    app:cornerRadius="28dp" />
-            </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/rf_card"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+                        <TextView style="@style/RF.StatLabel" android:text="Trackery" />
+                        <TextView android:id="@+id/trackerCount" style="@style/RF.StatValue" android:text="0" />
+                    </LinearLayout>
 
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:scrollbars="none">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/rf_card"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+                        <TextView style="@style/RF.StatLabel" android:text="Kamery/IoT" />
+                        <TextView android:id="@+id/iotCount" style="@style/RF.StatValue" android:text="0" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/rf_card"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+                        <TextView style="@style/RF.StatLabel" android:text="Nowe" />
+                        <TextView android:id="@+id/newCount" style="@style/RF.StatValue" android:text="0" />
+                    </LinearLayout>
+                </LinearLayout>
 
                 <LinearLayout
-                    android:id="@+id/chips"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/rf_card"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+                    <TextView style="@style/RF.CardTitle" android:text="Sygnał na żywo" />
+                    <TextView style="@style/RF.Caption" android:text="Wi-Fi + BLE · najsilniejszy aktualny RSSI" />
+                    <pl.kacperpe.skanerrf.SignalChart
+                        android:id="@+id/overviewChart"
+                        android:layout_width="match_parent"
+                        android:layout_height="160dp"
+                        android:contentDescription="Historia RSSI z 60 sekund" />
+                    <TextView style="@style/RF.Caption" android:textSize="11sp" android:text="Ostatnie 60 s · dBm, nie widmo RF" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/rf_card"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+                    <TextView style="@style/RF.CardTitle" android:text="Wykryte sygnały" />
+                    <TextView style="@style/RF.Caption" android:text="Monitoring urządzeń Wi-Fi i Bluetooth LE" />
+                    <TextView
+                        android:id="@+id/detectedSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Brak urządzeń"
+                        android:textColor="@color/rf_primary"
+                        android:textSize="14sp" />
+                    <Button
+                        android:id="@+id/openDevices"
+                        style="@style/RF.SmallButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Pokaż wykryte urządzenia" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- SYGNAŁ -->
+        <ScrollView
+            android:id="@+id/pageSpectrum"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/rf_card"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+                    <TextView style="@style/RF.CardTitle" android:text="Sygnał na żywo" />
+                    <TextView style="@style/RF.Caption" android:text="Wi-Fi + BLE · najsilniejszy aktualny RSSI" />
+                    <pl.kacperpe.skanerrf.SignalChart
+                        android:id="@+id/spectrumChart"
+                        android:layout_width="match_parent"
+                        android:layout_height="220dp"
+                        android:contentDescription="Historia RSSI z 60 sekund" />
+                    <TextView style="@style/RF.Caption" android:textSize="11sp" android:text="Ostatnie 60 s · dBm, nie widmo RF" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/rf_card"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+                    <TextView style="@style/RF.CardTitle" android:textSize="17sp" android:text="Widmo RF · 400–470 MHz" />
+                    <TextView
+                        style="@style/RF.Caption"
+                        android:textSize="13sp"
+                        android:text="Niedostępne – wymaga zgodnego zewnętrznego odbiornika RF. Brak próbek widma." />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- URZĄDZENIA -->
+        <LinearLayout
+            android:id="@+id/pageDevices"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Wykryte urządzenia"
+                android:textColor="@color/rf_text"
+                android:textSize="20sp" />
+
+            <TextView style="@style/RF.Caption" android:text="Bieżąca sesja · dotknij, aby zobaczyć szczegóły" />
 
             <EditText
                 android:id="@+id/search"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginTop="10dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/rf_search"
                 android:hint="Szukaj: MAC, nazwa, producent"
                 android:inputType="text"
-                android:paddingHorizontal="16dp"
+                android:minHeight="48dp"
+                android:paddingHorizontal="14dp"
                 android:singleLine="true"
-                android:textColor="@color/text"
-                android:textColorHint="@color/text2"
+                android:textColor="@color/rf_text"
+                android:textColorHint="@color/rf_muted"
                 android:textSize="14sp" />
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/list"
+            <Button
+                android:id="@+id/btnFilter"
+                style="@style/RF.SmallButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Filtr: Wszystko" />
+
+            <TextView
+                android:id="@+id/resultsCount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="6dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="Urządzenia"
+                android:textColor="@color/rf_text"
+                android:textSize="14sp" />
+
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_marginTop="8dp"
-                android:layout_weight="1"
-                android:clipToPadding="false"
-                android:paddingBottom="8dp" />
+                android:layout_weight="1">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/list"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingBottom="8dp" />
+
+                <TextView
+                    android:id="@+id/emptyState"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:padding="16dp"
+                    android:textColor="@color/rf_muted"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+            </FrameLayout>
         </LinearLayout>
 
         <!-- NARZĘDZIA -->
         <ScrollView
-            android:id="@+id/paneTools"
+            android:id="@+id/pageTools"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:visibility="gone">
@@ -126,29 +327,128 @@
                 android:id="@+id/toolsContent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp" />
+                android:orientation="vertical" />
         </ScrollView>
 
         <!-- USTAWIENIA -->
         <ScrollView
-            android:id="@+id/paneSettings"
+            android:id="@+id/pageSettings"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:visibility="gone">
 
             <LinearLayout
-                android:id="@+id/settingsContent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Ustawienia"
+                    android:textColor="@color/rf_text"
+                    android:textSize="22sp" />
+
+                <TextView
+                    android:id="@+id/status"
+                    style="@style/RF.Caption"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="4dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <Button
+                        android:id="@+id/btnInterval"
+                        style="@style/RF.SmallButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:text="Wi-Fi co 5 s" />
+                    <Button
+                        android:id="@+id/btnWatch"
+                        style="@style/RF.SmallButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Reguły" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <Button
+                        android:id="@+id/btnExport"
+                        style="@style/RF.SmallButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:text="Eksport" />
+                    <Button
+                        android:id="@+id/btnClear"
+                        style="@style/RF.SmallButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Wyczyść" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/RF.Caption"
+                    android:text="Zmiana interwału działa po ponownym starcie skanowania. Krótszy interwał wymaga wyłączenia „Ograniczania skanowania Wi-Fi” w opcjach programisty." />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/rf_card"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+                    <TextView style="@style/RF.CardTitle" android:textSize="15sp" android:text="Dane" />
+                    <TextView android:id="@+id/dbInfo" style="@style/RF.Caption" android:layout_marginTop="4dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/rf_card"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+                    <TextView style="@style/RF.CardTitle" android:textSize="15sp" android:text="Informacje" />
+                    <TextView
+                        style="@style/RF.Caption"
+                        android:layout_marginTop="4dp"
+                        android:text="Skaner RF jest pasywny: nie wysyła ataków ani nie zakłóca sieci. Art. 66 ust. 4 pkt 4 Prawa o ruchu drogowym zakazuje wyposażania pojazdu w urządzenia ostrzegające o kontroli – nie używaj apki w ten sposób podczas jazdy." />
+                </LinearLayout>
+            </LinearLayout>
         </ScrollView>
     </FrameLayout>
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNav"
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnStart"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:menu="@menu/bottom_nav" />
+        android:layout_marginTop="8dp"
+        android:maxLines="1"
+        android:text="▶  Rozpocznij skanowanie"
+        android:textAllCaps="false" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/rf_card"
+        android:orientation="horizontal"
+        android:padding="3dp">
+        <TextView android:id="@+id/navOverview" style="@style/RF.Nav" android:text="Przegląd" />
+        <TextView android:id="@+id/navSpectrum" style="@style/RF.Nav" android:text="Sygnał" />
+        <TextView android:id="@+id/navDevices" style="@style/RF.Nav" android:text="Urządzenia" />
+        <TextView android:id="@+id/navTools" style="@style/RF.Nav" android:text="Narzędzia" />
+        <TextView android:id="@+id/navSettings" style="@style/RF.Nav" android:text="Ustawienia" />
+    </LinearLayout>
 </LinearLayout>

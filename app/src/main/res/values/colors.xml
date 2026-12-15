@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="rf_bg">#090D14</color>
+    <color name="rf_surface">#141B26</color>
+    <color name="rf_surface2">#1C2534</color>
+    <color name="rf_border">#293344</color>
+    <color name="rf_primary">#7DD3FC</color>
+    <color name="rf_primary_soft">#13364A</color>
+    <color name="rf_text">#F1F5F9</color>
+    <color name="rf_muted">#A6B4C7</color>
+    <color name="rf_success">#6EE7B7</color>
+    <color name="rf_warning">#FCD34D</color>
+    <color name="rf_error">#FDA4AF</color>
+    <color name="rf_on_primary">#082032</color>
+    <color name="rf_track">#344256</color>
+    <color name="rf_watch">#3A301D</color>
+    <color name="rf_alert">#3A1D26</color>
+</resources>

@@ -117,8 +117,8 @@ class TwoLineAdapter(private val onClick: ((Int) -> Unit)? = null) : RecyclerVie
         h.line2.visibility = View.GONE
         h.line3.text = it.sub
         h.line3.maxLines = 14
-        h.root.findViewById<View>(R.id.icon).visibility = View.GONE
-        h.root.background = Ui.rounded(if (it.highlight) Ui.BG_WARN else Ui.SURFACE, 16, h.root.context)
+        for (id in intArrayOf(R.id.deviceType, R.id.signal, R.id.seen)) h.root.findViewById<View>(id).visibility = View.GONE
+        h.root.setBackgroundResource(if (it.highlight) R.drawable.rf_card_watch else R.drawable.rf_card)
         h.root.setOnClickListener { onClick?.invoke(h.bindingAdapterPosition) }
     }
 }

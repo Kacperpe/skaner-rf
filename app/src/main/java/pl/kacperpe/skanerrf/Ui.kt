@@ -21,17 +21,17 @@ object Ui {
     val SURFACE = Color.parseColor("#141B26")
     val SURFACE2 = Color.parseColor("#1C2534")
     val BORDER = Color.parseColor("#293344")
-    val ACCENT = Color.parseColor("#38BDF8")
+    val ACCENT = Color.parseColor("#7DD3FC")
     val ACCENT_SOFT = Color.parseColor("#13364A")
     val TEXT = Color.parseColor("#F1F5F9")
-    val TEXT2 = Color.parseColor("#94A3B8")
-    val OK = Color.parseColor("#10B981")
-    val WARN = Color.parseColor("#F59E0B")
-    val BAD = Color.parseColor("#EF4444")
+    val TEXT2 = Color.parseColor("#A6B4C7")
+    val OK = Color.parseColor("#6EE7B7")
+    val WARN = Color.parseColor("#FCD34D")
+    val BAD = Color.parseColor("#FDA4AF")
 
     // tła kart dla stanów (stonowane tinty na granacie)
-    val BG_BAD = Color.parseColor("#2A1620")
-    val BG_WARN = Color.parseColor("#2A2114")
+    val BG_BAD = Color.parseColor("#3A1D26")
+    val BG_WARN = Color.parseColor("#3A301D")
     val BG_INFO = Color.parseColor("#122230")
 
     @Volatile private var sans: Typeface? = null
@@ -87,7 +87,7 @@ object Ui {
         cornerRadius = ctx.dp(12)
         typeface = sansBold(ctx)
         if (primary) {
-            backgroundTintList = ColorStateList.valueOf(ACCENT); setTextColor(Color.parseColor("#04121C"))
+            backgroundTintList = ColorStateList.valueOf(ACCENT); setTextColor(Color.parseColor("#082032"))
         } else {
             backgroundTintList = ColorStateList.valueOf(SURFACE2); setTextColor(TEXT)
             strokeColor = ColorStateList.valueOf(BORDER); strokeWidth = ctx.dp(1)
@@ -97,7 +97,7 @@ object Ui {
 
     fun chip(ctx: Context, t: String, color: Int = ACCENT_SOFT) = TextView(ctx).apply {
         text = t; textSize = 12.5f; typeface = sansBold(ctx)
-        setTextColor(if (color == ACCENT) Color.parseColor("#04121C") else TEXT)
+        setTextColor(if (color == ACCENT) Color.parseColor("#082032") else TEXT)
         background = rounded(color, 10, ctx, if (color != ACCENT) BORDER else null)
         setPadding(ctx.dp(12), ctx.dp(6), ctx.dp(12), ctx.dp(6))
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -116,7 +116,7 @@ object Ui {
             Level.OK -> "✓" to OK; Level.WARN -> "!" to WARN; Level.BAD -> "✕" to BAD; Level.INFO -> "i" to ACCENT
         }
         val badge = TextView(ctx).apply {
-            text = sym; gravity = Gravity.CENTER; setTextColor(Color.parseColor("#04121C")); textSize = 13f
+            text = sym; gravity = Gravity.CENTER; setTextColor(Color.parseColor("#082032")); textSize = 13f
             typeface = sansBold(ctx)
             background = rounded(col, 8, ctx)
             layoutParams = LinearLayout.LayoutParams(ctx.dp(24), ctx.dp(24)).apply { rightMargin = ctx.dp(12); topMargin = ctx.dp(2) }
